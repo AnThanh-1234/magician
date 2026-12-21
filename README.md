@@ -15,6 +15,7 @@
 | **v1.3** | 2026-12-21 | Đủ 12 mục arc42, sơ đồ C4/Sequence/State Machine, Graph IR gốc (`edges`, `foreach`, error handling), Phạm vi Demo, ADR, Quality Scenarios, Risk Register. |
 | **v1.4** | 2026-12-21 | Manifest gắn `ledger_id`, partial unique index, Batch Approval, ERD, Graph F1, chỉnh budget, tách phase Frontend, trách nhiệm consent. |
 | **v1.5** | 2026-12-21 | **Chặn gửi trùng ngay lúc INSERT** (partial index trên mọi trạng thái hiệu lực). **Artifact có version**: gửi đúng bản đã duyệt. **Phân loại capability** `none/internal/external`. **Từ chối ở cấp item** không hủy cả run. **PII nhất quán**: LLM chỉ thấy văn bản đã che PII, email dùng template có placeholder, audit log chỉ lưu ID. Thêm phạm vi `inputs.*`, tách `parse_cv`/`score_cv`, budget theo item, chiến lược OCR, Auth/RBAC/chủ sở hữu connector, cửa sổ đối soát Gmail, ERD đầy đủ `tenant_id`, Readiness Xanh/Vàng/Đỏ, API contract, tiêu chí hoàn thành demo, lộ trình có frontend chạy song song. Mẫu Graph IR được kiểm tra bằng validator trong CI. |
+| **v1.5.1** | 2026-12-21 | **Người dùng mục tiêu:** tách 4 vai trò (người dùng / người duyệt / người mua / người chặn), định nghĩa khách hàng mục tiêu (ICP) và tiêu chí loại trừ, 6 giả định H1–H6 cần kiểm chứng (`research/interview_guide.md`). Thêm **2 cách vào** cho Reverse Onboarding (dán SOP hoặc hội thoại từ base graph). Thêm R11 (doanh nghiệp không có SOP viết sẵn), R12 (chỉ hỗ trợ Gmail). |
 
 ### Ánh xạ mục tài liệu ↔ arc42
 
@@ -43,6 +44,10 @@ Xây dựng nền tảng cho phép doanh nghiệp chuyển đổi mô tả quy t
 
 Điểm khác biệt cốt lõi là **Reverse Onboarding**: hệ thống tự biên dịch SOP thành **Graph IR**, tự phát hiện **công cụ/quyền OAuth, dữ liệu cấu hình và chính sách nghiệp vụ còn thiếu**, hiển thị **Readiness Badge** và yêu cầu người dùng hoàn thiện trước khi cho phép thực thi.
 
+Có **hai cách vào** (vì nhiều doanh nghiệp không có quy trình viết sẵn, R11):
+* **(a) Dán SOP:** người dùng đưa văn bản quy trình có sẵn.
+* **(b) Hội thoại từ mẫu:** bắt đầu từ **base graph** của Domain Pack (ví dụ "Sàng lọc CV & mời phỏng vấn"); hệ thống hỏi lần lượt các câu như *"Bạn lọc CV theo tiêu chí gì? Ai duyệt email? Gửi từ hộp thư nào?"*, rồi điền vào graph. Cả hai đều đi qua cùng một pipeline (Requirement Resolution → Static Validation).
+
 ### 1.2. Mục tiêu chất lượng (Quality Goals)
 1. **Đơn giản hóa vận hành ở MVP, mở rộng đa nghiệp vụ:** **Modular Monolith + Worker** (4 khối logic, gộp thành 2 tiến trình ở Demo profile). Mỗi nghiệp vụ (HR, Sales, CSKH...) được đóng gói thành **Domain Pack**.
 2. **An toàn thực thi (Safety & Approval Integrity):** Mọi capability có `side_effect = external` bắt buộc đi qua Policy Engine và Approval Manifest bất biến, gắn với **đúng version artifact đã duyệt**. Approval được kiểm tra lại **ngay tại thời điểm thực thi** để chống TOCTOU. Có **Batch Approval** để duyệt nhanh mà vẫn giữ hash riêng cho từng email.
@@ -53,12 +58,23 @@ Xây dựng nền tảng cho phép doanh nghiệp chuyển đổi mô tả quy t
 
 ### 1.3. Stakeholders
 
+Bốn vai trò phía khách hàng **không phải cùng một người**, nên mỗi vai trò cần một thông điệp riêng:
+
+| Vai trò | Là ai | Kỳ vọng chính | Role trong hệ thống |
+| :--- | :--- | :--- | :--- |
+| **Người dùng hằng ngày** | Chuyên viên tuyển dụng (recruiter) | Bớt việc đọc CV và gửi mail; dễ dùng; thấy được bằng chứng khi AI đánh giá | `workflow_editor` |
+| **Người duyệt / thiết lập quy trình** | Trưởng nhóm tuyển dụng / HR Manager | Kiểm soát chất lượng, duyệt hàng loạt nhanh, không gửi nhầm hoặc gửi trùng, có báo cáo | `hr_manager` |
+| **Người quyết định mua** | Giám đốc nhân sự / CEO (doanh nghiệp vừa) | Tiết kiệm được bao nhiêu giờ và tiền; không có rủi ro pháp lý | — |
+| **Người có thể chặn** | IT / bảo mật | Quyền truy cập Gmail, dữ liệu đi đâu, ai xem được CV, có audit log | `tenant_admin` |
+
+Các bên liên quan khác:
+
 | Stakeholder | Kỳ vọng chính |
 | :--- | :--- |
-| **HR Manager** (doanh nghiệp 100–1000 nhân sự) | Giảm thời gian sàng lọc CV, duyệt hàng loạt nhanh, không gửi nhầm hoặc gửi trùng email |
-| **IT / Admin doanh nghiệp** | Kiểm soát quyền OAuth, có audit log bất biến, dữ liệu không rò rỉ chéo tenant |
 | **Ứng viên** (gián tiếp, chủ thể dữ liệu) | Dữ liệu cá nhân được bảo vệ, được đánh giá công bằng và minh bạch, có quyền yêu cầu xóa |
 | **Hội đồng / Nhà đầu tư** | Kiến trúc khả thi, nhất quán, an toàn khi gặp lỗi, chi phí hợp lý, mở rộng được |
+
+**Thông điệp:** recruiter cần nghe "bớt việc"; HR Manager và IT cần nghe "an toàn, có duyệt, có audit"; người mua cần nghe "tiết kiệm X giờ/tháng".
 
 ### 1.4. Chỉ số thành công (Success Metrics)
 
@@ -68,6 +84,37 @@ Xây dựng nền tảng cho phép doanh nghiệp chuyển đổi mô tả quy t
 | Tỷ lệ SOP biên dịch chạy được sau ≤ 3 câu hỏi làm rõ | ≥ 80% |
 | Số lần gửi trùng / gửi sai sau approval | 0 |
 | Chi phí LLM trung bình mỗi CV | < 0.02 USD |
+
+### 1.5. Khách hàng mục tiêu (ICP) & giả định cần kiểm chứng
+
+**Khách hàng mục tiêu chính cho MVP:** doanh nghiệp **tuyển nhiều vị trí văn phòng** (ngân hàng, bảo hiểm, BPO, outsource IT, chuỗi giáo dục):
+* quy mô 100–1000 nhân sự;
+* tuyển từ 20 vị trí/tháng, nhận từ 300 CV/tháng trở lên, CV dạng file/email;
+* đội tuyển dụng 2–10 người;
+* **dùng Google Workspace**;
+* chưa có ATS tích hợp AI, hoặc ATS chỉ dùng để lưu trữ.
+
+**Phân khúc thay thế, kiểm chứng song song:** **công ty cung ứng nhân sự / headhunter** (5–50 người). Lý do: khối lượng CV rất lớn, CV gắn trực tiếp với doanh thu, và mỗi khách hàng của họ có một quy trình riêng, khớp đúng với ý tưởng "quy trình → workflow".
+
+**Loại trừ ở MVP:**
+
+| Đặc điểm | Lý do |
+| :--- | :--- |
+| Chỉ dùng Outlook / Microsoft 365 | MVP chỉ có adapter Gmail (R12) |
+| Tuyển dưới 10 vị trí/tháng | Mức độ đau thấp, Excel + email là đủ |
+| Ứng viên nộp chủ yếu qua Zalo, điện thoại, form giấy (lao động phổ thông) | Không có CV dạng file để xử lý |
+| Tập đoàn lớn cần SSO, on-prem, quy trình mua dài | Ngoài khả năng của đội ở giai đoạn này |
+
+**Giả định cần kiểm chứng** qua 10–20 cuộc phỏng vấn (kịch bản và quy tắc ra quyết định: [`research/interview_guide.md`](research/interview_guide.md)):
+
+| # | Giả định | Nếu sai thì |
+| :--- | :--- | :--- |
+| H1 | Sàng lọc CV là việc tốn thời gian nhất của recruiter | Đổi điểm vào sang bước đau hơn |
+| H2 | Nhận ≥ 300 CV/tháng qua email hoặc file | Chuyển phân khúc sang agency |
+| H3 | Dùng Gmail / Google Workspace | Làm adapter Outlook sớm (R12) |
+| H4 | Quy trình mô tả được thành các bước + tiêu chí | Cách vào chính là hội thoại từ mẫu (R11) |
+| H5 | Họ lo AI gửi sai / chấm sai; có bước duyệt thì yên tâm | Pitch nhấn vào tốc độ thay vì an toàn |
+| H6 | Sẵn sàng trả tiền / dùng thử | Xem lại phân khúc **trước** Phase 2 |
 
 ---
 
@@ -540,7 +587,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
 * **Null & ép kiểu:** không ép kiểu ngầm; so sánh khác kiểu bị Static Validation báo lỗi. Giá trị `null` hoặc thiếu field làm mọi phép so sánh trả về `false` (trừ `is_null` và `exists`).
 
 ### 6.4. Compiler Pipeline (7 giai đoạn, chạy bất đồng bộ)
-Compile là một job trong queue (mất khoảng 30–90 giây). UI theo dõi tiến độ qua SSE.
+Đầu vào là **văn bản SOP** (cách vào a) hoặc **base graph của Domain Pack + câu trả lời hội thoại** (cách vào b, mục 1.1). Với cách vào b, bước 1–3 chỉ còn là điền tham số vào graph có sẵn, nên độ chính xác cao hơn và chi phí LLM thấp hơn. Compile là một job trong queue (mất khoảng 30–90 giây). UI theo dõi tiến độ qua SSE.
 
 1. **Document Understanding**
 2. **Requirement Resolution**: phát hiện thông tin thiếu và hỏi lại user.
@@ -885,6 +932,8 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **R8** | CV dạng ảnh (Canva/scan) làm OCR sai hoặc chậm | Cao | Trung bình | OCR fallback, cờ `needs_review`, metric `ocr_fallback_rate`, QS-04 có kịch bản OCR |
 | **R9** | Đối soát Gmail best-effort (index chậm, `Message-ID` có thể bị thay) | Trung bình | Cao | Cửa sổ 1/3/5 phút, list theo label `SENT`, kiểm chứng ở Phase 3; operator xử lý thủ công |
 | **R10** | `pii_redactor` bỏ sót PII (tên lạ, định dạng số điện thoại lạ) | Trung bình | Trung bình | Kết hợp regex + NER; QS-09; bộ test PII tiếng Việt |
+| **R11** | Doanh nghiệp không có SOP viết sẵn; quy trình nằm trong đầu trưởng nhóm | Cao | Cao | Cách vào (b): hội thoại từ base graph của Domain Pack; kiểm chứng H4 qua phỏng vấn |
+| **R12** | Chỉ hỗ trợ Gmail làm mất phần thị trường dùng Microsoft 365 | Trung bình | Cao | Kiểm chứng H3; capability `email.send` độc lập provider nên thêm adapter Outlook (Microsoft Graph) không phải sửa lõi |
 
 ---
 

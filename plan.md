@@ -99,8 +99,11 @@ Các luật kiểm tra (SAD 6.4, bước 5):
 - [ ] Test RLS cơ bản: tenant A không đọc được dữ liệu của tenant B.
 
 ### 2.5. Song song: kiểm chứng người dùng
-- [ ] Phỏng vấn 10–20 HR, ghi lại: quy trình thật, số CV mỗi đợt, thời gian lọc, công cụ đang dùng, nỗi lo khi để AI gửi email.
+Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interview_guide.md](research/interview_guide.md). Khách hàng mục tiêu và giả định H1–H6: README mục 1.5.
+- [ ] Phỏng vấn 10–20 HR (8–10 doanh nghiệp, 3–5 agency, 2–3 đối chứng), ghi lại: quy trình thật, số CV mỗi đợt, thời gian lọc, công cụ đang dùng, nỗi lo khi để AI gửi email.
 - [ ] Thu thập 10 SOP tuyển dụng thật (đã ẩn danh) làm hạt giống cho golden dataset.
+- [ ] Tổng hợp vào `research/synthesis.md`; kết luận H1–H6 **trước khi bắt đầu Phase 2**.
+- [ ] Nếu H4 cho thấy đa số không có quy trình viết sẵn: thêm base graph HR + luồng hội thoại vào Phase 1 (R11).
 
 **Exit Criteria Phase 0:**
 - `hr_screening.v1_5.json` qua validator; 10/10 mẫu sai bị bắt đúng luật.
