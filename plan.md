@@ -1,0 +1,210 @@
+# KẾ HOẠCH TRIỂN KHAI
+
+Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này chia mục 14 của SAD thành các việc cụ thể, kiểm tra được.
+
+**Mục tiêu:** demo HR Recruitment Agent chạy end-to-end trong **~12 tuần** (Phase 0–5) với đội 2–3 người.
+**Quy ước:** `[ ]` chưa làm · `[~]` đang làm · `[x]` xong. Mỗi phase chỉ được coi là xong khi đạt **Exit Criteria**.
+
+---
+
+## 0. Cấu trúc repo dự kiến
+
+```
+.
+├── README.md                 # SAD v1.5
+├── plan.md                   # file này
+├── contracts/                # Nguồn sự thật: JSON Schema (Phase 0)
+│   ├── core/                 # Lõi, dùng chung mọi nghiệp vụ
+│   │   ├── graph_ir/         # graph.schema.json, expression.schema.json
+│   │   ├── capability.schema.json
+│   │   ├── capabilities.json # email.send, calendar.freebusy, calendar.book
+│   │   ├── types/            # ArtifactRef, EmailTemplate, RenderedEmail
+│   │   └── policy/           # sensitive_terms.json, rubric.schema.json
+│   └── domain_packs/
+│       └── hr/               # Domain Pack đầu tiên
+│           ├── pack.json, capabilities.json   # candidate.update_status
+│           ├── types/        # CvDocument, CandidateProfile, ScreeningResult
+│           ├── rubrics/      # rb_backend_developer.json
+│           └── examples/     # hr_screening.v1_5.json + invalid/ (19 mẫu sai + expected.json)
+├── backend/                  # Python: FastAPI app + worker
+│   ├── app/                  # platform-api, ai-compiler, integration-gateway (module riêng)
+│   ├── worker/               # execution-worker, reconciler, outbox_publisher
+│   ├── validator/            # Static Validator (dùng chung cho CI và compiler): python -m validator <file>
+│   ├── migrations/           # SQL migrations (Alembic)
+│   └── tests/
+├── web/                      # Next.js + React Flow (Track F)
+├── eval/                     # Golden dataset SOP + script tính Graph F1
+├── docker-compose.yml        # app, worker, postgres, minio
+└── .github/workflows/ci.yml  # lint, test, validate contracts/examples
+```
+
+---
+
+## 1. Lịch tổng quan
+
+| Tuần | Backend (người A) | Backend / AI (người B) | Frontend (người C, Track F) |
+| :--- | :--- | :--- | :--- |
+| 1–2 | **Phase 0:** contracts, validator, ERD, migrations, CI | Phase 0: Expression AST, phỏng vấn HR | — (tham gia phỏng vấn HR) |
+| 3–5 | **Phase 2:** state machine, queue, ledger | **Phase 1:** compiler, golden dataset 30 SOP | Khung Next.js, auth, React Flow canvas |
+| 6–7 | Phase 2: artifact/manifest, reconciler, outbox | Phase 2: CV ingestion, OCR, che PII | Readiness Badge, form làm rõ yêu cầu |
+| 8–9 | **Phase 3:** Gmail, Calendar, OAuth | Phase 1 (tiếp): nâng Graph F1, mở rộng 50 SOP | Batch Approval UI |
+| 10–11 | **Phase 5:** ghép end-to-end | Phase 5: chạy eval, đo chi phí | Dashboard, hoàn thiện UI |
+| 12 | Diễn tập demo 10/10, quay video dự phòng | | |
+| 13+ | Pilot 2–3 doanh nghiệp → Phase 6 | | |
+
+> Đội chỉ có 2 người: gộp cột B vào A và C, rồi cộng thêm khoảng 3–4 tuần.
+
+---
+
+## 2. Phase 0: Foundation & Contracts (tuần 1–2)
+
+**Mục tiêu:** chốt các contract **trước khi** viết logic, để mẫu IR không còn tự vi phạm validator như ở các bản SAD trước.
+
+### 2.1. Contracts (`contracts/`)
+- [x] `core/graph_ir/graph.schema.json`: gốc (`schema_version`, `inputs_schema`, `variables`, `nodes`, `edges`, `budget`), `additionalProperties: false` ở mọi object.
+- [x] Discriminated union theo `type`: `trigger`, `llm_task`, `condition`, `foreach`, `human_approval`, `tool_call` (SAD 6.2).
+- [x] `core/graph_ir/expression.schema.json`: AST với allowlist 13 toán tử, toán hạng `ref` / `value` (SAD 6.3).
+- [x] Capability registry: `core/capabilities.json` (`email.send`, `calendar.book` external; `calendar.freebusy` none) + `domain_packs/hr/capabilities.json` (`candidate.update_status` internal).
+- [x] Kiểu dữ liệu: core (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`), hr (`CvDocument`, `CandidateProfile`, `ScreeningResult`).
+- [ ] `approval/manifest.schema.json`, `approval/artifact.schema.json` (làm cùng migrations ở 2.3).
+- [ ] `events/*.schema.json`: `workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`.
+- [x] `domain_packs/hr/examples/hr_screening.v1_5.json`: copy từ SAD 6.1 (test đảm bảo README và file luôn giống nhau).
+- [x] `examples/invalid/*.json`: **19 mẫu sai** (phủ đủ V01–V11), mỗi mẫu ứng với một luật validator (node không tồn tại, `ref` sai phạm vi, external thiếu approval, cycle, sai kiểu khi so sánh...).
+
+### 2.2. Static Validator (`backend/validator/`)
+Các luật kiểm tra (SAD 6.4, bước 5):
+- [x] V01: hợp lệ JSON Schema.
+- [x] V02: `node_id` duy nhất và đúng định dạng.
+- [x] V03: mọi node được nhắc trong `edges`, `body`, `entry`, `requires_approval` đều tồn tại.
+- [x] V04: DAG, không có cycle ngoài `foreach`; node trong body không có edge ra ngoài body.
+- [x] V05: `condition` có đúng 2 edge ra (`when: true/false`); edge ra từ `human_approval` dùng `when: approved`.
+- [x] V06: mọi `ref` resolve được trong phạm vi hợp lệ (`inputs`, `vars`, `trigger`, `item.<item_var>`, `nodes.<id>.output` của node đứng trước).
+- [x] V07: kiểu dữ liệu khớp ở mức field (đối chiếu `output_schema` / `inputs_schema` / `trigger_schema`).
+- [x] V08: capability tồn tại trong registry, đúng `capability_version`.
+- [x] V09: node có `side_effect = external` phải có `requires_approval` trỏ tới một `human_approval` đứng trước trên đường đi.
+- [x] V10: node thực thi có đủ `timeout_ms`, `retry_policy`, `on_error`.
+- [x] V11: chặn tiêu chí nhạy cảm trong rubric (danh sách từ khóa và biến đại diện, SAD 9.5).
+- [x] Output lỗi dạng có cấu trúc `{rule, node_id, path, message}`, để compiler dùng được trong vòng tự sửa.
+
+### 2.3. Database & hạ tầng
+- [ ] `docker-compose.yml`: postgres 16, minio, app, worker.
+- [ ] Migrations cho toàn bộ bảng trong ERD (SAD 5.3), kèm `tenant_id` + RLS + `FORCE RLS` trên mọi bảng nghiệp vụ.
+- [ ] Hai role DB: `migrator` (owner) và `app` (không bypass RLS); `REVOKE UPDATE, DELETE` trên `audit_logs` cho `app`.
+- [ ] Partial unique index của ledger (SAD 7.2).
+- [ ] Helper `with_tenant(tenant_id)` mở transaction và `SET LOCAL app.tenant_id`.
+
+### 2.4. CI
+- [x] Lint (ruff) và pytest. *(mypy: thêm sau)*
+- [x] Job `validate-contracts`: mẫu hợp lệ **phải pass**, mọi mẫu trong `examples/invalid/` **phải fail đúng luật**.
+- [ ] Test RLS cơ bản: tenant A không đọc được dữ liệu của tenant B.
+
+### 2.5. Song song: kiểm chứng người dùng
+- [ ] Phỏng vấn 10–20 HR, ghi lại: quy trình thật, số CV mỗi đợt, thời gian lọc, công cụ đang dùng, nỗi lo khi để AI gửi email.
+- [ ] Thu thập 10 SOP tuyển dụng thật (đã ẩn danh) làm hạt giống cho golden dataset.
+
+**Exit Criteria Phase 0:**
+- `hr_screening.v1_5.json` qua validator; 10/10 mẫu sai bị bắt đúng luật.
+- Migrations chạy sạch; test RLS chéo tenant pass.
+- CI xanh.
+
+---
+
+## 3. Phase 1: Compiler MVP (tuần 3–5, cải thiện tiếp tới tuần 9)
+
+- [ ] Chốt LLM provider và model cho demo (ADR-008); viết AI Gateway: pin model, log request đã redact, cache theo `input_hash`, đếm token và chi phí.
+- [ ] Pipeline 7 giai đoạn dạng job bất đồng bộ; stream tiến độ qua SSE.
+- [ ] Requirement Resolution: sinh câu hỏi làm rõ kèm loại thông tin thiếu (config / connector / policy).
+- [ ] Vòng tự sửa: lỗi validator được đưa lại cho LLM, tối đa 2 lần.
+- [ ] Dry-run với mock sinh từ `output_schema`.
+- [ ] `eval/`: định dạng golden case (SOP, graph mong đợi, danh sách chỗ mơ hồ), script tính Schema validity, Graph F1, Condition accuracy, Ambiguity recall/precision.
+- [ ] Golden dataset **30 SOP** (tuần 5), **50 SOP** (tuần 9).
+
+**Exit Criteria:** Schema validity ≥ 98%, Graph F1 ≥ 80% trên 30 SOP (Demo: ≥ 85% trên 50 SOP).
+
+---
+
+## 4. Phase 2: Runtime Reliability (tuần 3–7)
+
+- [ ] Queue trên Postgres: claim bằng `SKIP LOCKED`, lease 60 giây, heartbeat 20 giây, trả job về `PENDING` khi lease hết hạn.
+- [ ] State machine cho Run và Node đúng sơ đồ SAD 7.1, kèm quy tắc tổng hợp trạng thái run. Viết dạng bảng transition để test được.
+- [ ] Executor cho từng loại node; `foreach` với `max_concurrency`.
+- [ ] Evaluator cho Expression AST (dùng chung type-checker với validator).
+- [ ] Hàm `post_process` đã đăng ký: `rubric_weighted_sum`.
+- [ ] Execution Budget: tính `base + per_item × n` lúc bắt đầu run, `PAUSED` khi vượt ngưỡng.
+- [ ] Artifact có version, render template với `pii_vault`.
+- [ ] Approval Manifest + consume gắn `ledger_id`; giao thức T1 → gọi API → T2 (SAD 7.2).
+- [ ] Reconciler: quét dòng `DISPATCHING` quá lease → `UNKNOWN` → đối soát theo provider.
+- [ ] Transactional Outbox + publisher + `processed_events` + DLQ.
+- [ ] CV Ingestion: PyMuPDF → OCR fallback → `pii_redactor` (regex + NER) → `candidates` (chặn khi thiếu consent).
+- [ ] **Bộ test chaos:** kill worker ở 5 điểm (trước T1, sau T1, trong lúc gọi API, sau khi gọi API, sau T2) với một adapter giả có thể bật/tắt lỗi.
+
+**Exit Criteria:** 5 kịch bản crash → 0 trùng, 0 mất. QS-07 (batch duyệt một phần), QS-08 (ledger thứ hai bị chặn lúc INSERT), QS-02 (sửa artifact sau khi duyệt bị chặn) đều pass.
+
+---
+
+## 5. Phase 3: Integration MVP (tuần 8–9)
+
+- [ ] Google Cloud project ở chế độ *Testing*, thêm test user.
+- [ ] OAuth: connect, refresh, xử lý bị thu hồi, lưu token bằng envelope encryption; trạng thái connector được đưa vào Readiness.
+- [ ] Adapter `email.send`: đặt `Message-ID` từ `idempotency_key`.
+- [ ] **Thí nghiệm R9:** gửi khoảng 50 email, đo (a) Gmail có giữ nguyên `Message-ID` không, (b) độ trễ trước khi `rfc822msgid:` tìm thấy. Cập nhật lại cửa sổ 1/3/5 phút theo số liệu thật.
+- [ ] Adapter `calendar.freebusy`, `calendar.book` (client event `id`, xử lý 409).
+- [ ] Circuit breaker, backoff theo `Retry-After`, timeout theo provider.
+
+**Exit Criteria:** kết quả thí nghiệm R9 được ghi vào README (mục 7.2). Gửi thật 20 email qua run → 0 trùng.
+
+---
+
+## 6. Track F: Web Studio (tuần 3–11, song song)
+
+- [ ] Khung Next.js, đăng nhập (Google OIDC), chọn tenant, phân quyền theo role.
+- [ ] Màn hình dán SOP + luồng câu hỏi làm rõ (SSE).
+- [ ] React Flow canvas hiển thị Graph IR, Readiness Badge Xanh/Vàng/Đỏ trên từng node, panel chi tiết node.
+- [ ] Trang Connectors (OAuth connect / trạng thái).
+- [ ] Upload CV kèm consent; trang chi tiết run (tiến độ từng item, điểm từng tiêu chí kèm trích dẫn bằng chứng).
+- [ ] **Batch Approval:** bảng email đã render, duyệt / từ chối / sửa từng dòng, highlight nội dung `untrusted`.
+- [ ] Trang Operator: danh sách thao tác `UNKNOWN`, nút xử lý.
+- [ ] Dashboard: thời gian, chi phí, số CV, số email đã gửi.
+
+---
+
+## 7. Phase 5: HR Vertical Slice (tuần 10–11) & Demo (tuần 12)
+
+- [ ] Ghép end-to-end 7 bước của kịch bản demo (SAD 13.3).
+- [ ] Bộ dữ liệu demo: 10 CV giả lập (trong đó 2 CV dạng ảnh), 10 SOP demo.
+- [ ] Đo QS-04 (100 CV), QS-05 (chi phí/CV), QS-09 (0 PII trong request gửi LLM).
+- [ ] Diễn tập: kịch bản 4, 5 và 6 chạy đúng **10/10 lần liên tiếp**.
+- [ ] Quay video dự phòng; kết nối lại Gmail trong vòng 24 giờ trước buổi demo.
+- [ ] Chuẩn bị pitch deck (vấn đề, kết quả phỏng vấn HR, demo, chỉ số, roadmap) và slide bảo vệ đồ án (kiến trúc, ADR, Quality Scenarios, kết quả test).
+
+**Exit Criteria:** toàn bộ tiêu chí trong SAD 13.4.
+
+---
+
+## 8. Sau demo
+
+- [ ] Pilot 2–3 doanh nghiệp (có consent), thu thập số liệu thời gian tiết kiệm được và phản hồi.
+- [ ] Phase 6: chaos test mở rộng, test RLS toàn diện, OpenTelemetry, load test, backup/restore.
+- [ ] Đánh giá lại ADR-003 (Temporal) dựa trên số bug runtime gặp phải.
+
+---
+
+## 9. Rủi ro cần theo dõi hằng tuần
+
+| Rủi ro | Dấu hiệu cảnh báo sớm | Phản ứng |
+| :--- | :--- | :--- |
+| R1: Compiler sai | Graph F1 < 70% ở tuần 5 | Thu hẹp phạm vi SOP; dùng base graph của Domain Pack và chỉ để LLM điền tham số |
+| R6: Runtime có bug | Test chaos fail sau tuần 7 | Cắt bớt tính năng (Calendar), dồn người vào runtime |
+| R8: OCR | `ocr_fallback_rate` > 40% trên CV thật | Dùng LLM đa phương thức trên ảnh đã che vùng PII |
+| R9: Đối soát Gmail | `Message-ID` bị Gmail thay | Đối soát bằng header tùy chỉnh và tìm theo subject + thời gian; ghi rõ giới hạn |
+| Trễ tiến độ | Phase 2 chưa đạt exit ở tuần 8 | Bỏ Calendar, demo chỉ dùng email |
+
+---
+
+## 10. Việc tiếp theo ngay
+
+1. [x] Contracts (core + HR pack), Static Validator V01–V11, 19 mẫu sai, 41 test, CI.
+2. [ ] `docker-compose.yml` (postgres 16, minio) + migrations toàn bộ ERD với RLS (mục 2.3). Cần cài Docker.
+3. [ ] Schema `approval/` và `events/`.
+4. [ ] Test RLS chéo tenant trong CI (Postgres service container).
+5. [ ] Bắt đầu phỏng vấn HR (mục 2.5).

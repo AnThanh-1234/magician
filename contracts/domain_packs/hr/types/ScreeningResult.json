@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScreeningResult",
+  "description": "LLM đánh giá từng tiêu chí kèm bằng chứng trích từ CV. 'score' do post_process rubric_weighted_sum tính lại, không lấy từ LLM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rubric_id", "criteria", "score", "reason_code", "highlights"],
+  "properties": {
+    "rubric_id": { "type": "string" },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion_id", "met", "evidence_quote"],
+        "properties": {
+          "criterion_id": { "type": "string" },
+          "met": { "type": "boolean" },
+          "evidence_quote": { "type": "string", "description": "Đoạn trích nguyên văn từ CV; rỗng nếu không có bằng chứng." }
+        }
+      }
+    },
+    "score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "reason_code": { "enum": ["meets_threshold", "below_threshold", "missing_must_have", "needs_manual_review"], "type": "string" },
+    "highlights": { "type": "array", "maxItems": 5, "items": { "type": "string" } }
+  }
+}

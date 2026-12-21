@@ -1,0 +1,23 @@
+{
+  "pack": "hr",
+  "capabilities": [
+    {
+      "name": "candidate.update_status",
+      "version": "1.0",
+      "side_effect": "internal",
+      "idempotency": "natural",
+      "description": "Cập nhật trạng thái sàng lọc của ứng viên trong DB nội bộ (upsert). Không chứa PII.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_id", "status"],
+        "properties": {
+          "candidate_id": { "type": "string" },
+          "status": { "enum": ["screened_out", "shortlisted", "invited", "rejected_by_hr"], "type": "string" },
+          "reason_code": { "type": "string" }
+        }
+      },
+      "output_schema": null
+    }
+  ]
+}

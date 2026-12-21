@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.5",
+  "workflow_id": "wf_hr_screening",
+  "workflow_version": 5,
+  "inputs_schema": {
+    "type": "object",
+    "properties": {
+      "job_title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rubric_id": {
+        "type": "string"
+      },
+      "min_score": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 70
+      }
+    },
+    "required": [
+      "job_title",
+      "rubric_id"
+    ],
+    "additionalProperties": false
+  },
+  "variables": {
+    "company_name": {
+      "type": "string",
+      "source": "tenant_config"
+    }
+  },
+  "nodes": [
+    {
+      "id": "trigger_1",
+      "type": "trigger",
+      "event_source": "manual.upload",
+      "trigger_schema": {
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "types/CvDocument.json"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "attachments"
+        ],
+        "additionalProperties": false
+      },
+      "timeout_ms": 10000,
+      "retry_policy": {
+        "max_attempts": 1,
+        "backoff": "none",
+        "retry_on": []
+      },
+      "on_error": "fail_workflow"
+    },
+    {
+      "id": "screen_each_cv",
+      "type": "foreach",
+      "items": {
+        "ref": "trigger.attachments",
+        "type": "array"
+      },
+      "item_var": "cv",
+      "entry": "parse_cv",
+      "body": [
+        "parse_cv",
+        "score_cv",
+        "check_score",
+        "log_rejected",
+        "draft_email",
+        "hr_approve_email",
+        "send_email"
+      ],
+      "max_concurrency": 15,
+      "on_item_failure": "continue"
+    },
+    {
+      "id": "parse_cv",
+      "type": "llm_task",
+      "prompt_template": "cv_parser_v2",
+      "input_mapping": {
+        "cv_text": {
+          "ref": "item.cv.redacted_text",
+          "type": "string"
+        }
+      },
+      "output_schema": "CandidateProfile",
+      "model_policy": {
+        "model_id": "pinned-model-id",
+        "temperature": 0
+      },
+      "timeout_ms": 30000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "RATE_LIMIT"
+        ]
+      },
+      "on_error": "continue"
+    },
+    {
+      "id": "score_cv",
+      "type": "llm_task",
+      "prompt_template": "cv_screening_v1",
+      "input_mapping": {
+        "profile": {
+          "ref": "nodes.parse_cv.output",
+          "type": "object"
+        },
+        "rubric_id": {
+          "ref": "inputs.rubric_id",
+          "type": "string"
+        }
+      },
+      "output_schema": "ScreeningResult",
+      "post_process": "rubric_weighted_sum",
+      "model_policy": {
+        "model_id": "pinned-model-id",
+        "temperature": 0
+      },
+      "timeout_ms": 30000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "RATE_LIMIT"
+        ]
+      },
+      "on_error": "continue"
+    },
+    {
+      "id": "check_score",
+      "type": "condition",
+      "expression": {
+        "operator": "greater_than_or_equal",
+        "left": {
+          "ref": "nodes.score_cv.output.score",
+          "type": "number"
+        },
+        "right": {
+          "ref": "inputs.min_score",
+          "type": "number"
+        }
+      }
+    },
+    {
+      "id": "log_rejected",
+      "type": "tool_call",
+      "capability": "candidate.update_status",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_mark_screened_out_v1",
+      "input_mapping": {
+        "candidate_id": {
+          "ref": "item.cv.candidate_id",
+          "type": "string"
+        },
+        "status": {
+          "value": "screened_out",
+          "type": "string"
+        },
+        "reason_code": {
+          "ref": "nodes.score_cv.output.reason_code",
+          "type": "string"
+        }
+      },
+      "timeout_ms": 10000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "5XX"
+        ]
+      },
+      "on_error": "continue"
+    },
+    {
+      "id": "draft_email",
+      "type": "llm_task",
+      "prompt_template": "invite_email_template_v2",
+      "input_mapping": {
+        "job_title": {
+          "ref": "inputs.job_title",
+          "type": "string"
+        },
+        "company_name": {
+          "ref": "vars.company_name",
+          "type": "string"
+        },
+        "highlights": {
+          "ref": "nodes.score_cv.output.highlights",
+          "type": "array"
+        }
+      },
+      "output_schema": "EmailTemplate",
+      "model_policy": {
+        "model_id": "pinned-model-id",
+        "temperature": 0
+      },
+      "timeout_ms": 20000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "RATE_LIMIT"
+        ]
+      },
+      "on_error": "continue"
+    },
+    {
+      "id": "hr_approve_email",
+      "type": "human_approval",
+      "approval_mode": "batch",
+      "approval_scope": "email.send",
+      "artifact_source": {
+        "ref": "nodes.draft_email.output",
+        "type": "object"
+      },
+      "render_context": {
+        "candidate_id": {
+          "ref": "item.cv.candidate_id",
+          "type": "string"
+        }
+      },
+      "editable": true,
+      "approver_policy": {
+        "roles": [
+          "hr_manager"
+        ]
+      },
+      "approval_expiry_policy": {
+        "ttl_hours": 48,
+        "on_expiry": "TIMED_OUT"
+      }
+    },
+    {
+      "id": "send_email",
+      "type": "tool_call",
+      "capability": "email.send",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_send_invite_v1",
+      "input_mapping": {
+        "email": {
+          "ref": "nodes.hr_approve_email.output.approved_artifact",
+          "type": "object"
+        }
+      },
+      "timeout_ms": 15000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "5XX"
+        ]
+      },
+      "on_error": "pause_for_reconciliation"
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_1",
+      "to": "screen_each_cv"
+    },
+    {
+      "from": "parse_cv",
+      "to": "score_cv"
+    },
+    {
+      "from": "score_cv",
+      "to": "check_score"
+    },
+    {
+      "from": "check_score",
+      "to": "draft_email",
+      "when": "true"
+    },
+    {
+      "from": "check_score",
+      "to": "log_rejected",
+      "when": "false"
+    },
+    {
+      "from": "draft_email",
+      "to": "hr_approve_email"
+    },
+    {
+      "from": "hr_approve_email",
+      "to": "send_email",
+      "when": "approved"
+    }
+  ],
+  "budget": {
+    "base": {
+      "llm_calls": 10,
+      "tokens": 20000,
+      "cost_usd": 0.1
+    },
+    "per_item": {
+      "llm_calls": 3,
+      "tokens": 12000,
+      "cost_usd": 0.02
+    },
+    "max_execution_time_ms": 3600000
+  }
+}

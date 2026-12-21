@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cài dependencies
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Validate mẫu Graph IR và rubric
+        run: python -m validator ../contracts/domain_packs/*/examples/*.json ../contracts/domain_packs/*/rubrics/*.json
+      - name: Test (gồm mẫu sai phải bị bắt đúng luật, README khớp contracts)
+        run: pytest -q

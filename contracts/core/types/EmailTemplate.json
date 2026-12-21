@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EmailTemplate",
+  "description": "Email do LLM soạn, chỉ chứa placeholder thay cho PII (SAD 7.3, ADR-010).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject", "body", "placeholders"],
+  "properties": {
+    "subject": { "type": "string", "minLength": 1 },
+    "body": { "type": "string", "minLength": 1 },
+    "placeholders": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["candidate_name", "interview_slot", "company_name", "job_title", "contact_email"] }
+    }
+  }
+}

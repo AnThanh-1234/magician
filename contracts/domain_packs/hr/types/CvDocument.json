@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CvDocument",
+  "description": "Kết quả CV Ingestion (SAD 6.6): văn bản đã che PII, sẵn sàng đưa vào foreach.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidate_id", "file_ref", "redacted_text", "ocr_used", "needs_review"],
+  "properties": {
+    "candidate_id": { "type": "string" },
+    "file_ref": { "type": "string" },
+    "redacted_text": { "type": "string" },
+    "ocr_used": { "type": "boolean" },
+    "needs_review": { "type": "boolean" }
+  }
+}

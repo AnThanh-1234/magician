@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CandidateProfile",
+  "description": "Thông tin trích xuất từ CV đã che PII. Không có trường nhạy cảm (tuổi, giới tính, quê quán...). Tên/email chỉ là token.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name_token", "skills", "years_experience", "experiences", "education"],
+  "properties": {
+    "name_token": { "type": "string", "pattern": "^\\[\\[NAME_[0-9]+\\]\\]$" },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "years_experience": { "type": "number", "minimum": 0 },
+    "experiences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "summary"],
+        "properties": {
+          "title": { "type": "string" },
+          "organization": { "type": "string" },
+          "duration_months": { "type": "integer", "minimum": 0 },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["degree"],
+        "properties": {
+          "degree": { "type": "string" },
+          "major": { "type": "string" },
+          "institution": { "type": "string" }
+        }
+      }
+    },
+    "languages": { "type": "array", "items": { "type": "string" } },
+    "certifications": { "type": "array", "items": { "type": "string" } }
+  }
+}

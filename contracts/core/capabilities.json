@@ -1,0 +1,80 @@
+{
+  "pack": "core",
+  "capabilities": [
+    {
+      "name": "email.send",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "description": "Gửi email đã được duyệt. Runtime nạp artifact theo ArtifactRef, tính lại hash, so với Approval Manifest rồi mới gửi.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["email"],
+        "properties": {
+          "email": { "$ref": "types/ArtifactRef.json" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message_id": { "type": "string" },
+          "thread_id": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "calendar.freebusy",
+      "version": "1.0",
+      "side_effect": "none",
+      "idempotency": "natural",
+      "description": "Đọc khung giờ bận của các lịch.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["calendar_ids", "time_min", "time_max"],
+        "properties": {
+          "calendar_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "time_min": { "type": "string", "format": "date-time" },
+          "time_max": { "type": "string", "format": "date-time" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "busy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "calendar.book",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "description": "Tạo sự kiện lịch đã được duyệt (client tự đặt event id từ idempotency_key).",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event"],
+        "properties": {
+          "event": { "$ref": "types/ArtifactRef.json" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": { "type": "string" }
+        }
+      }
+    }
+  ]
+}

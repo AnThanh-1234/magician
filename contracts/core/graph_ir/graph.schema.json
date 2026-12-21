@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/graph_ir/graph.schema.json",
+  "title": "Graph IR v1.5",
+  "description": "Cấu trúc của Graph IR (SAD mục 6). Schema chỉ kiểm tra hình dạng; các luật ngữ nghĩa (V02–V11) do Static Validator kiểm tra.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workflow_id", "workflow_version", "inputs_schema", "nodes", "edges", "budget"],
+  "properties": {
+    "schema_version": { "const": "1.5" },
+    "workflow_id": { "type": "string", "pattern": "^wf_[a-z0-9_]+$" },
+    "workflow_version": { "type": "integer", "minimum": 1 },
+    "inputs_schema": { "$ref": "#/$defs/objectSchema" },
+    "variables": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/variable" }
+    },
+    "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "budget": { "$ref": "#/$defs/budget" }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "typeName": { "enum": ["string", "number", "integer", "boolean", "array", "object"] },
+    "objectSchema": {
+      "description": "Một JSON Schema mô tả object (dùng cho inputs_schema, trigger_schema).",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "object" } }
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source"],
+      "properties": {
+        "type": { "$ref": "#/$defs/typeName" },
+        "source": { "enum": ["tenant_config", "domain_pack"] },
+        "default": {}
+      }
+    },
+    "refOperand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "type"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/typeName" }
+      }
+    },
+    "valueOperand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "type"],
+      "properties": {
+        "value": {},
+        "type": { "$ref": "#/$defs/typeName" }
+      }
+    },
+    "mappingValue": {
+      "oneOf": [{ "$ref": "#/$defs/refOperand" }, { "$ref": "#/$defs/valueOperand" }]
+    },
+    "inputMapping": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/mappingValue" }
+    },
+    "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 600000 },
+    "retryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_attempts", "backoff", "retry_on"],
+      "properties": {
+        "max_attempts": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "backoff": { "enum": ["none", "fixed", "exponential"] },
+        "retry_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["TIMEOUT", "RATE_LIMIT", "5XX", "NETWORK"] }
+        }
+      }
+    },
+    "onError": {
+      "type": "string",
+      "pattern": "^(fail_workflow|continue|pause_for_reconciliation|goto:[a-z][a-z0-9_]*)$"
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "type": { "enum": ["trigger", "llm_task", "condition", "foreach", "human_approval", "tool_call"] }
+      },
+      "allOf": [
+        { "if": { "required": ["type"], "properties": { "type": { "const": "trigger" } } }, "then": { "$ref": "#/$defs/triggerNode" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "llm_task" } } }, "then": { "$ref": "#/$defs/llmTaskNode" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "condition" } } }, "then": { "$ref": "#/$defs/conditionNode" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "foreach" } } }, "then": { "$ref": "#/$defs/foreachNode" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "human_approval" } } }, "then": { "$ref": "#/$defs/humanApprovalNode" } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "tool_call" } } }, "then": { "$ref": "#/$defs/toolCallNode" } }
+      ]
+    },
+    "triggerNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "event_source", "trigger_schema"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "trigger" },
+        "event_source": { "enum": ["manual.upload", "gmail.inbox"] },
+        "trigger_schema": { "$ref": "#/$defs/objectSchema" },
+        "timeout_ms": { "$ref": "#/$defs/timeoutMs" },
+        "retry_policy": { "$ref": "#/$defs/retryPolicy" },
+        "on_error": { "$ref": "#/$defs/onError" }
+      }
+    },
+    "llmTaskNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "prompt_template", "input_mapping", "output_schema", "model_policy"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "llm_task" },
+        "prompt_template": { "type": "string", "pattern": "^[a-z][a-z0-9_]*_v[0-9]+$" },
+        "input_mapping": { "$ref": "#/$defs/inputMapping" },
+        "output_schema": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+        "post_process": { "$ref": "#/$defs/identifier" },
+        "model_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_id"],
+          "properties": {
+            "model_id": { "type": "string", "minLength": 1 },
+            "temperature": { "type": "number", "minimum": 0, "maximum": 2 }
+          }
+        },
+        "timeout_ms": { "$ref": "#/$defs/timeoutMs" },
+        "retry_policy": { "$ref": "#/$defs/retryPolicy" },
+        "on_error": { "$ref": "#/$defs/onError" }
+      }
+    },
+    "conditionNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "expression"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "condition" },
+        "expression": { "$ref": "expression.schema.json" }
+      }
+    },
+    "foreachNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "items", "item_var", "entry", "body", "max_concurrency", "on_item_failure"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "foreach" },
+        "items": { "$ref": "#/$defs/refOperand" },
+        "item_var": { "$ref": "#/$defs/identifier" },
+        "entry": { "$ref": "#/$defs/identifier" },
+        "body": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "max_concurrency": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "on_item_failure": { "enum": ["continue", "fail_workflow"] }
+      }
+    },
+    "humanApprovalNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "approval_mode", "approval_scope", "artifact_source", "approver_policy", "approval_expiry_policy"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "human_approval" },
+        "approval_mode": { "enum": ["single", "batch"] },
+        "approval_scope": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+        "artifact_source": { "$ref": "#/$defs/refOperand" },
+        "render_context": { "$ref": "#/$defs/inputMapping" },
+        "editable": { "type": "boolean" },
+        "approver_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["roles"],
+          "properties": {
+            "roles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["tenant_admin", "workflow_editor", "hr_manager", "operator"] }
+            }
+          }
+        },
+        "approval_expiry_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ttl_hours", "on_expiry"],
+          "properties": {
+            "ttl_hours": { "type": "integer", "minimum": 1, "maximum": 720 },
+            "on_expiry": { "const": "TIMED_OUT" }
+          }
+        }
+      }
+    },
+    "toolCallNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "capability", "capability_version", "logical_operation_id", "input_mapping"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "type": { "const": "tool_call" },
+        "capability": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+        "capability_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "logical_operation_id": { "type": "string", "pattern": "^op_[a-z0-9_]+$" },
+        "requires_approval": { "$ref": "#/$defs/identifier" },
+        "input_mapping": { "$ref": "#/$defs/inputMapping" },
+        "timeout_ms": { "$ref": "#/$defs/timeoutMs" },
+        "retry_policy": { "$ref": "#/$defs/retryPolicy" },
+        "on_error": { "$ref": "#/$defs/onError" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "#/$defs/identifier" },
+        "to": { "$ref": "#/$defs/identifier" },
+        "when": { "enum": ["true", "false", "approved"] }
+      }
+    },
+    "budgetAmount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["llm_calls", "tokens", "cost_usd"],
+      "properties": {
+        "llm_calls": { "type": "integer", "minimum": 0 },
+        "tokens": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "per_item", "max_execution_time_ms"],
+      "properties": {
+        "base": { "$ref": "#/$defs/budgetAmount" },
+        "per_item": { "$ref": "#/$defs/budgetAmount" },
+        "max_execution_time_ms": { "type": "integer", "minimum": 1000 }
+      }
+    }
+  }
+}

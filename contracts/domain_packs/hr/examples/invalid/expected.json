@@ -1,0 +1,78 @@
+{
+  "v01_unknown_property.json": {
+    "rule": "V01",
+    "description": "Node có thuộc tính ngoài schema (additionalProperties: false)"
+  },
+  "v01_bad_on_error.json": {
+    "rule": "V01",
+    "description": "on_error không thuộc tập giá trị cho phép"
+  },
+  "v02_duplicate_id.json": {
+    "rule": "V02",
+    "description": "Hai node trùng id"
+  },
+  "v03_edge_to_missing_node.json": {
+    "rule": "V03",
+    "description": "Edge trỏ tới node không tồn tại"
+  },
+  "v04_cycle.json": {
+    "rule": "V04",
+    "description": "Chu trình trong body: send_email quay lại parse_cv"
+  },
+  "v04_edge_escapes_body.json": {
+    "rule": "V04",
+    "description": "Edge từ trong body ra node ngoài body"
+  },
+  "v05_condition_two_true.json": {
+    "rule": "V05",
+    "description": "Condition có hai nhánh true, không có nhánh false"
+  },
+  "v06_ref_bad_scope.json": {
+    "rule": "V06",
+    "description": "Phạm vi 'input' không tồn tại (đúng là 'inputs')"
+  },
+  "v06_ref_not_ancestor.json": {
+    "rule": "V06",
+    "description": "draft_email dùng output của send_email, node chạy sau nó"
+  },
+  "v06_unknown_field.json": {
+    "rule": "V06",
+    "description": "Trường raw_text không có trong CvDocument (chỉ có redacted_text)"
+  },
+  "v07_type_mismatch.json": {
+    "rule": "V07",
+    "description": "So sánh điểm với job_title (string) nhưng khai báo number"
+  },
+  "v07_literal_not_in_enum.json": {
+    "rule": "V07",
+    "description": "Giá trị status không thuộc enum của capability"
+  },
+  "v08_unknown_capability.json": {
+    "rule": "V08",
+    "description": "Capability chưa đăng ký trong registry"
+  },
+  "v09_external_without_approval.json": {
+    "rule": "V09",
+    "description": "email.send (external) không có requires_approval"
+  },
+  "v09_bypass_approved_artifact.json": {
+    "rule": "V09",
+    "description": "send_email lấy bản nháp gốc thay vì bản đã duyệt (lỗ hổng TOCTOU)"
+  },
+  "v09_approval_scope_mismatch.json": {
+    "rule": "V09",
+    "description": "Duyệt cho calendar.book nhưng thực thi email.send"
+  },
+  "v10_missing_timeout.json": {
+    "rule": "V10",
+    "description": "Node thực thi thiếu timeout_ms"
+  },
+  "v11_sensitive_input.json": {
+    "rule": "V11",
+    "description": "Input của workflow là tuổi tối đa"
+  },
+  "v11_sensitive_ref.json": {
+    "rule": "V11",
+    "description": "Điều kiện rẽ nhánh dựa trên năm sinh"
+  }
+}

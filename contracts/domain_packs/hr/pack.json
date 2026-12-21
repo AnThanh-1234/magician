@@ -1,0 +1,7 @@
+{
+  "name": "hr",
+  "version": "0.1.0",
+  "description": "Domain Pack Tuyển dụng (Wedge #1): kiểu dữ liệu CV/ứng viên, capability cập nhật trạng thái ứng viên, rubric mẫu và graph mẫu.",
+  "depends_on": ["core"],
+  "post_process": []
+}

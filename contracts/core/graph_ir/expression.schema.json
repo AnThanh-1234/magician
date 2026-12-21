@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/graph_ir/expression.schema.json",
+  "title": "Expression AST v1.5",
+  "description": "Biểu thức điều kiện dạng AST, allowlist 13 toán tử, không dùng eval() (SAD 6.3).",
+  "$defs": {
+    "operand": {
+      "oneOf": [
+        { "$ref": "graph.schema.json#/$defs/refOperand" },
+        { "$ref": "graph.schema.json#/$defs/valueOperand" }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "title": "So sánh",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "left", "right"],
+      "properties": {
+        "operator": {
+          "enum": ["equals", "not_equals", "greater_than", "greater_than_or_equal", "less_than", "less_than_or_equal", "in", "contains"]
+        },
+        "left": { "$ref": "#/$defs/operand" },
+        "right": { "$ref": "#/$defs/operand" }
+      }
+    },
+    {
+      "title": "Kết hợp logic",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "args"],
+      "properties": {
+        "operator": { "enum": ["and", "or"] },
+        "args": { "type": "array", "minItems": 2, "items": { "$ref": "#" } }
+      }
+    },
+    {
+      "title": "Phủ định",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "arg"],
+      "properties": {
+        "operator": { "const": "not" },
+        "arg": { "$ref": "#" }
+      }
+    },
+    {
+      "title": "Kiểm tra tồn tại",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operator", "arg"],
+      "properties": {
+        "operator": { "enum": ["is_null", "exists"] },
+        "arg": { "$ref": "graph.schema.json#/$defs/refOperand" }
+      }
+    }
+  ]
+}

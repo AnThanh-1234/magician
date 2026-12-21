@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/capability.schema.json",
+  "title": "Capability Contract v1.5",
+  "description": "File capabilities.json của mỗi pack (SAD 6.2: phân loại side_effect).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack", "capabilities"],
+  "properties": {
+    "pack": { "type": "string" },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "side_effect", "idempotency", "description", "input_schema", "output_schema"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+          "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+          "side_effect": {
+            "description": "none: chỉ đọc · internal: ghi DB nội bộ · external: tác động ra ngoài, bắt buộc human_approval",
+            "enum": ["none", "internal", "external"]
+          },
+          "idempotency": {
+            "description": "provider_key: provider nhận khóa idempotency (Message-ID, event id) · natural: upsert/đọc · none: không đảm bảo",
+            "enum": ["provider_key", "natural", "none"]
+          },
+          "description": { "type": "string" },
+          "input_schema": { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } } },
+          "output_schema": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

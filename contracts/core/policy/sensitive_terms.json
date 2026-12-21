@@ -1,0 +1,16 @@
+{
+  "description": "Thuộc tính nhạy cảm và biến đại diện đã biết, không được dùng làm tiêu chí sàng lọc (SAD 9.5, luật V11). So khớp theo từ, không dấu, không phân biệt hoa thường. Đây là danh sách chặn theo từ khóa, có thể bị lách: rubric vẫn phải có người review.",
+  "terms": [
+    "gioi tinh", "gender", "sex",
+    "tuoi", "age",
+    "nam sinh", "ngay sinh", "birth", "birthday", "dob",
+    "que quan", "hometown", "birthplace", "noi sinh",
+    "hon nhan", "marital", "da lap gia dinh",
+    "mang thai", "pregnant", "pregnancy",
+    "ton giao", "religion",
+    "dan toc", "ethnicity", "race",
+    "anh chan dung", "anh the", "photo",
+    "chieu cao", "can nang",
+    "nam tot nghiep thpt"
+  ]
+}
