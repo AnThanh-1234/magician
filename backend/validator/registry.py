@@ -30,6 +30,7 @@ class Capability:
     input_schema: dict[str, Any]
     output_schema: dict[str, Any] | None
     pack: str
+    connector_provider: str | None = None
 
 
 @dataclass
@@ -43,6 +44,7 @@ class Registry:
     sensitive_terms: list[str] = field(default_factory=list)
     graph_validator: Draft202012Validator | None = None
     rubric_validator: Draft202012Validator | None = None
+    template_validator: Draft202012Validator | None = None
 
 
 def _read_json(path: Path) -> Any:
@@ -110,12 +112,14 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
                     input_schema=c["input_schema"],
                     output_schema=c["output_schema"],
                     pack=pack,
+                    connector_provider=c.get("connector_provider"),
                 )
 
     policy_dir = contracts_dir / "core" / "policy"
     reg.sensitive_terms = _read_json(policy_dir / "sensitive_terms.json")["terms"]
     reg.graph_validator = _build_graph_validator(contracts_dir)
     reg.rubric_validator = Draft202012Validator(_read_json(policy_dir / "rubric.schema.json"))
+    reg.template_validator = Draft202012Validator(_read_json(contracts_dir / "core" / "agent_template.schema.json"))
     return reg
 
 

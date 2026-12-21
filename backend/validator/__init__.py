@@ -4,6 +4,7 @@ Dùng chung cho CI (kiểm tra contracts/) và cho ai-compiler (vòng tự sửa
 """
 
 from .registry import ContractError, Registry, default_registry, load_registry
+from .templates import validate_template
 from .validate import Issue, validate_graph, validate_rubric
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "load_registry",
     "validate_graph",
     "validate_rubric",
+    "validate_template",
 ]

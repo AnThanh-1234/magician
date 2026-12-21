@@ -16,6 +16,7 @@
 | **v1.4** | 2026-12-21 | Manifest gắn `ledger_id`, partial unique index, Batch Approval, ERD, Graph F1, chỉnh budget, tách phase Frontend, trách nhiệm consent. |
 | **v1.5** | 2026-12-21 | **Chặn gửi trùng ngay lúc INSERT** (partial index trên mọi trạng thái hiệu lực). **Artifact có version**: gửi đúng bản đã duyệt. **Phân loại capability** `none/internal/external`. **Từ chối ở cấp item** không hủy cả run. **PII nhất quán**: LLM chỉ thấy văn bản đã che PII, email dùng template có placeholder, audit log chỉ lưu ID. Thêm phạm vi `inputs.*`, tách `parse_cv`/`score_cv`, budget theo item, chiến lược OCR, Auth/RBAC/chủ sở hữu connector, cửa sổ đối soát Gmail, ERD đầy đủ `tenant_id`, Readiness Xanh/Vàng/Đỏ, API contract, tiêu chí hoàn thành demo, lộ trình có frontend chạy song song. Mẫu Graph IR được kiểm tra bằng validator trong CI. |
 | **v1.5.1** | 2026-12-21 | **Người dùng mục tiêu:** tách 4 vai trò (người dùng / người duyệt / người mua / người chặn), định nghĩa khách hàng mục tiêu (ICP) và tiêu chí loại trừ, 6 giả định H1–H6 cần kiểm chứng (`research/interview_guide.md`). Thêm **2 cách vào** cho Reverse Onboarding (dán SOP hoặc hội thoại từ base graph). Thêm R11 (doanh nghiệp không có SOP viết sẵn), R12 (chỉ hỗ trợ Gmail). |
+| **v1.5.2** | 2026-12-21 | **Đăng ký & onboarding agent** (mục 5.6): danh mục mẫu agent trong Domain Pack (`templates/`, kiểm tra bằng luật T01–T03 trong CI), luồng 8 bước từ đăng ký tới agent chạy được, **chạy thử (preview run)** không gửi gì ra ngoài, onboarding có người hỗ trợ ở MVP, thỏa thuận xử lý dữ liệu (DPA), gói & hạn mức. Thêm 4 bảng vào ERD, sequence (4), API onboarding, QS-06/QS-10, R13. Capability có thêm `connector_provider`. |
 
 ### Ánh xạ mục tài liệu ↔ arc42
 
@@ -169,7 +170,7 @@ TopCV và Facebook là nguồn CV chính ở Việt Nam nhưng không có API c�
 1. **Modular Monolith + Worker:** ranh giới module theo bounded context, tránh chi phí vận hành của microservices ở MVP.
 2. **PostgreSQL làm trung tâm hạ tầng:** dữ liệu quan hệ, RLS multi-tenant, queue (`FOR UPDATE SKIP LOCKED`), Transactional Outbox, Ledger. Không dùng Redis ở MVP.
 3. **Graph IR làm trung tâm:** SOP được biên dịch về định dạng trung gian có kiểu chặt, độc lập với LLM và với runtime.
-4. **Contract-first:** JSON Schema của Graph IR, Capability và kiểu dữ liệu nằm trong `contracts/`, tách **`contracts/core/`** (dùng chung mọi nghiệp vụ) và **`contracts/domain_packs/<pack>/`** (riêng từng nghiệp vụ, ví dụ `hr`). Mọi file mẫu (kể cả mẫu ở mục 6.1) **phải qua Static Validator (`backend/validator`) trong CI**; test còn kiểm tra mẫu trong README giống hệt file trong `contracts/`.
+4. **Contract-first:** JSON Schema của Graph IR, Capability và kiểu dữ liệu nằm trong `contracts/`, tách **`contracts/core/`** (dùng chung mọi nghiệp vụ) và **`contracts/domain_packs/<pack>/`** (riêng từng nghiệp vụ, ví dụ `hr`). Mọi file mẫu (kể cả mẫu ở mục 6.1) **phải qua Static Validator (`backend/validator`) trong CI**; test còn kiểm tra mẫu trong README giống hệt file trong `contracts/`. Mẫu agent trong danh mục (`contracts/domain_packs/<pack>/templates/`, mục 5.6) cũng phải qua validator.
 
 ### 4.2. Technology Stack
 
@@ -247,6 +248,11 @@ erDiagram
   APPROVAL_MANIFESTS ||--o| TOOL_EXECUTION_LEDGER : authorizes
   TENANTS ||--o{ OUTBOX_EVENTS : emits
   TENANTS ||--o{ AUDIT_LOGS : records
+  TENANTS ||--|| TENANT_SETTINGS : configures
+  TENANTS ||--o{ USER_INVITATIONS : invites
+  TENANTS ||--o{ INSTALLED_AGENTS : installs
+  INSTALLED_AGENTS ||--|| WORKFLOWS : "materializes as"
+  INSTALLED_AGENTS ||--o{ ONBOARDING_ANSWERS : collects
 
   CONNECTORS {
     uuid id PK
@@ -355,6 +361,45 @@ erDiagram
     string prev_hash
     string row_hash
   }
+  TENANT_SETTINGS {
+    uuid tenant_id PK
+    string company_name
+    jsonb allowed_link_domains
+    int retention_months
+    string plan
+    int monthly_cv_quota
+    string dpa_version
+    uuid dpa_accepted_by
+    timestamp dpa_accepted_at
+    jsonb extra
+  }
+  USER_INVITATIONS {
+    uuid id PK
+    uuid tenant_id
+    string email
+    string role
+    string token_hash
+    timestamp expires_at
+    timestamp accepted_at
+  }
+  INSTALLED_AGENTS {
+    uuid id PK
+    uuid tenant_id
+    string template_id
+    string template_version
+    uuid workflow_id FK
+    string status
+    timestamp installed_at
+  }
+  ONBOARDING_ANSWERS {
+    uuid id PK
+    uuid tenant_id
+    uuid installed_agent_id FK
+    string parameter_id
+    jsonb value
+    uuid answered_by
+    timestamp answered_at
+  }
 ```
 
 Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_type, payload, created_at, published_at)` và `PROCESSED_EVENTS(consumer, event_id, processed_at)` được mô tả ở mục 7.5.
@@ -382,6 +427,50 @@ Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_
 | **Xanh (`READY`)** | (1) Mọi capability có connector `CONNECTED`, token còn hạn; (2) mọi cấu hình bắt buộc (`input_mapping`, rubric, template) đã đủ; (3) node có `side_effect = external` có `requires_approval` hợp lệ. |
 | **Vàng (`WARNING`)** | Chạy được nhưng có cảnh báo: token hết hạn trong < 72 giờ, connector ở chế độ *Testing*, thiếu cấu hình tùy chọn, budget mặc định có thể không đủ cho số item dự kiến. |
 | **Đỏ (`BLOCKED`)** | Thiếu cấu hình bắt buộc, connector thiếu / bị thu hồi / `DISCONNECTED`, hoặc Static Validator báo lỗi. Workflow có node Đỏ thì không được publish hay chạy. |
+
+### 5.6. Danh mục Agent & Onboarding khách hàng
+
+**Khái niệm.** Khách hàng không đăng ký một "AI" độc lập. Họ **cài một mẫu agent** từ danh mục của Domain Pack vào tenant của mình, rồi điều chỉnh theo quy trình riêng:
+
+| Khái niệm | Là gì | Lưu ở đâu |
+| :--- | :--- | :--- |
+| **Agent Template** | Graph mặc định hợp lệ + danh sách câu hỏi onboarding; dùng chung cho mọi tenant | `contracts/domain_packs/<pack>/templates/*.json` |
+| **Installed Agent** | Bản cài của một tenant, ghim theo `template_version` | bảng `installed_agents` |
+| **Workflow / workflow_version** | Graph riêng của tenant sau khi điền câu trả lời; là thứ thực sự chạy | bảng `workflows`, `workflow_versions` |
+
+**Mẫu agent** (schema: `contracts/core/agent_template.schema.json`). Mỗi tham số có `kind`:
+
+| `kind` | Câu trả lời được ghi vào đâu | Ví dụ trong `tpl_hr_screening_invite` |
+| :--- | :--- | :--- |
+| `graph_value` | Một vị trí trong graph (JSON Pointer, có thể tính từ một node) | ngưỡng điểm, duyệt theo lô hay từng email, ai được duyệt, thời hạn duyệt |
+| `rubric` | Tạo rubric qua hội thoại (phải qua R01/R02/V11), rồi ghi `rubric_id` vào graph | tiêu chí lọc CV |
+| `tenant_setting` | `tenant_settings`; graph đọc qua `vars.*` (`source: tenant_config`) | tên công ty, giọng văn email |
+| `connector` | Yêu cầu admin kết nối OAuth | hộp thư gửi email mời |
+
+CI kiểm tra mọi mẫu bằng **V01–V11** (graph) và **T01–T03**: target trỏ đúng chỗ, giá trị trong graph bằng default và hợp lệ theo schema của câu hỏi, mọi biến `tenant_config` đều có câu hỏi, mọi capability có `connector_provider` đều có câu hỏi kết nối (và ngược lại).
+
+**Luồng đăng ký 8 bước:**
+
+| # | Bước | Ai làm | Hệ thống làm gì | Trạng thái `installed_agents` |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Đăng ký bằng Google | Người đầu tiên của công ty | Tạo `tenant` + user `tenant_admin` | — |
+| 2 | Cài đặt công ty | `tenant_admin` | Tên công ty, domain được phép chèn link, thời hạn lưu dữ liệu, thông báo quyền riêng tư; **xác nhận DPA** (mục 9.5) | — |
+| 3 | Mời đồng nghiệp | `tenant_admin` | Gửi lời mời (hết hạn sau 7 ngày), gán role | — |
+| 4 | Chọn agent từ danh mục | `hr_manager` / `workflow_editor` | Copy graph mặc định thành workflow nháp | `DRAFT` |
+| 5 | Trả lời câu hỏi onboarding (hội thoại, hoặc dán SOP) | `hr_manager` | Ghi câu trả lời vào graph/cài đặt; chạy Static Validation sau mỗi câu; Readiness hiển thị các mục còn Đỏ | `CONFIGURING` |
+| 6 | Kết nối hộp thư | `tenant_admin` | OAuth Google cho hộp thư chung | `CONFIGURING` |
+| 7 | **Chạy thử** với 3–5 CV mẫu | `hr_manager` | Preview run (bên dưới): chấm điểm, render email để xem, **không gửi** | `READY` khi Readiness Xanh và đã chạy thử |
+| 8 | Publish & chạy đợt đầu (5–10 CV thật) | `hr_manager` | Đóng băng `workflow_version`; chạy thật có duyệt | `ACTIVE` |
+
+Sau đó agent có thể chuyển `ACTIVE ⇄ PAUSED` (tạm dừng, token hết hạn, vượt hạn mức) hoặc `ARCHIVED`. **Checklist onboarding** không lưu riêng, mà được tính từ trạng thái của tenant, connector, câu trả lời và Readiness.
+
+**Chạy thử (preview run, `mode = preview`):** chạy đủ các node `llm_task`, `condition`, `foreach` trên CV thật (đã che PII); `human_approval` chỉ render artifact cho HR xem, không tạo manifest. Mọi node có `side_effect ∈ {internal, external}` chuyển `SKIPPED` với lý do `PREVIEW`: không tạo ledger, không gọi adapter. Preview run không tính vào hạn mức CV, nhưng vẫn tính vào Execution Budget (chi phí LLM thật).
+
+**Nâng version mẫu:** installed agent được ghim theo `template_version`. Khi pack có version mới, hệ thống chỉ **đề xuất** nâng cấp: áp lại các câu trả lời đã có, chạy lại V/T rules, rồi HR chạy thử lại trước khi publish. Không bao giờ tự động nâng cấp.
+
+**Gói & hạn mức:** `tenant_settings.plan` và `monthly_cv_quota`. Khi đạt 80% hạn mức thì Readiness chuyển Vàng; khi vượt hạn mức thì không tạo được run mới (HTTP 422). MVP chưa tính tiền, nhưng có hạn mức để kiểm soát chi phí LLM.
+
+**Onboarding có người hỗ trợ (MVP, pilot) và tự đăng ký (sau CASA):** khi Gmail app còn ở chế độ *Testing*, mỗi tài khoản Google phải được **thêm tay** vào danh sách test user (tối đa 100), và refresh token hết hạn sau 7 ngày (R3, R13). Vì vậy ở MVP và pilot, nhóm sẽ **cùng khách làm 8 bước trên trong một buổi khoảng 60 phút**, đồng thời ghi lại khách vướng ở bước nào (dữ liệu cho `research/`). Tự đăng ký chỉ mở sau khi qua Google verification + CASA và có trang thanh toán.
 
 ---
 
@@ -665,7 +754,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> PENDING
-  PENDING --> SKIPPED: branch_not_taken / upstream_rejected
+  PENDING --> SKIPPED: branch_not_taken / upstream_rejected / preview_mode
   PENDING --> CLAIMED: worker_claim (SKIP LOCKED)
   CLAIMED --> PENDING: lease_expired
   CLAIMED --> RUNNING: begin_exec
@@ -823,6 +912,33 @@ sequenceDiagram
   P-->>HR: Chặn thực thi, vô hiệu manifest_001, ghi audit, yêu cầu duyệt lại
 ```
 
+#### (4) Đăng ký & onboarding một agent (mục 5.6)
+```mermaid
+sequenceDiagram
+  actor A as Admin
+  actor HR as HR Manager
+  participant API as platform-api
+  participant V as static_validator
+  participant GW as integration-gateway
+  participant W as execution-worker
+  A->>API: Đăng ký bằng Google
+  API-->>A: Tạo tenant + tenant_admin
+  A->>API: Cài đặt công ty + xác nhận DPA, mời HR Manager
+  HR->>API: Chọn mẫu "Sàng lọc CV & mời phỏng vấn"
+  API->>API: installed_agent (DRAFT) + workflow nháp từ graph mặc định
+  loop Từng câu hỏi onboarding
+    API-->>HR: Câu hỏi (tiêu chí, ngưỡng điểm, người duyệt…)
+    HR->>API: Trả lời
+    API->>V: Ghi vào graph/cài đặt, chạy V01–V11
+    V-->>HR: Readiness (các mục còn Đỏ)
+  end
+  A->>GW: Kết nối hộp thư Google (OAuth)
+  HR->>API: Chạy thử với 3 CV (mode=preview)
+  API->>W: Run preview
+  W-->>HR: Điểm + bằng chứng + email đã render (send_email SKIPPED: PREVIEW)
+  HR->>API: Publish → installed_agent ACTIVE
+```
+
 ---
 
 ## 8. Deployment View (arc42 §7)
@@ -863,6 +979,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 
 ### 9.5. Dữ liệu cá nhân, Consent & Công bằng (HR Privacy)
 * **Vai trò:** **Tenant là bên kiểm soát dữ liệu** (Data Controller) và chịu trách nhiệm có cơ sở pháp lý/consent. **Nền tảng là bên xử lý dữ liệu** (Data Processor): cung cấp mẫu thông báo quyền riêng tư và checkbox trên form upload, lưu `consent_recorded_at` / `consent_source`, và **chỉ tạo item cho CV có consent hợp lệ**.
+* **Thỏa thuận xử lý dữ liệu (DPA):** `tenant_admin` phải xác nhận DPA (lưu `dpa_version`, người và thời điểm xác nhận) ở bước 2 của onboarding (mục 5.6) **trước khi** tải CV thật lên. Khi DPA có version mới, tenant phải xác nhận lại.
 * **Miễn trừ consent** (ví dụ CV cũ trước khi dùng hệ thống): chỉ `tenant_admin` được bật, phải ghi lý do, ghi vào audit log, và hiển thị cảnh báo trên dashboard.
 * **Che PII trước khi gửi LLM:** LLM chỉ nhận `redacted_text` và template có placeholder (mục 6.6, 7.3). PII thật chỉ được điền khi render nội bộ.
 * **Retention:** mặc định 12 tháng kể từ lần xử lý cuối (tenant cấu hình được), sau đó tự động xóa.
@@ -911,10 +1028,11 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **QS-03** | Isolation | User tenant A truy vấn `run_id` của tenant B | Trả `404`, không lộ sự tồn tại của bản ghi |
 | **QS-04** | Performance | Upload 100 CV PDF (concurrency 15) | Sàng lọc xong trong < 5 phút nếu CV có text layer; < 10 phút nếu ≤ 30% cần OCR (không tính thời gian chờ duyệt) |
 | **QS-05** | Cost | 1 CV đi qua `parse_cv` + `score_cv` + `draft_email` | < 0.02 USD với model đã chốt |
-| **QS-06** | Usability | HR không biết kỹ thuật nhập SOP rồi duyệt 40 email | Có workflow chạy được trong < 10 phút; duyệt lô 40 email trong < 5 phút |
+| **QS-06** | Usability | Admin mới đăng ký, chọn mẫu HR, trả lời câu hỏi onboarding, kết nối Gmail; sau đó duyệt lô 40 email | Agent đạt Readiness Xanh và publish được trong < 10 phút kể từ lúc đăng ký; duyệt lô 40 email trong < 5 phút |
 | **QS-07** | Correctness | Duyệt 37 / từ chối 3 email trong một batch | 37 email được gửi, 3 item `REJECTED`, run `COMPLETED` (không bị hủy) |
 | **QS-08** | Idempotency | Cố tạo manifest/ledger thứ hai cho item đã gửi hoặc đang `UNKNOWN` | Bị chặn **trước khi** gọi API (partial unique index / quy tắc ứng dụng) |
 | **QS-09** | Privacy | Kiểm tra toàn bộ request gửi tới LLM trong một run | 0 email / số điện thoại thật xuất hiện (kiểm tra bằng regex trên log của AI Gateway) |
+| **QS-10** | Safety | Chạy thử (preview) với 5 CV đạt ngưỡng | 0 lời gọi adapter, 0 dòng ledger, 0 manifest; 5 email được render để xem |
 
 ---
 
@@ -934,6 +1052,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **R10** | `pii_redactor` bỏ sót PII (tên lạ, định dạng số điện thoại lạ) | Trung bình | Trung bình | Kết hợp regex + NER; QS-09; bộ test PII tiếng Việt |
 | **R11** | Doanh nghiệp không có SOP viết sẵn; quy trình nằm trong đầu trưởng nhóm | Cao | Cao | Cách vào (b): hội thoại từ base graph của Domain Pack; kiểm chứng H4 qua phỏng vấn |
 | **R12** | Chỉ hỗ trợ Gmail làm mất phần thị trường dùng Microsoft 365 | Trung bình | Cao | Kiểm chứng H3; capability `email.send` độc lập provider nên thêm adapter Outlook (Microsoft Graph) không phải sửa lõi |
+| **R13** | Onboarding phải có người hỗ trợ (Gmail *Testing mode*: thêm tay test user, token hết hạn 7 ngày) nên không mở rộng được | Chắc chắn ở MVP | Trung bình | Giới hạn pilot ≤ 10 tenant; buổi onboarding 60 phút có checklist; dự trù chi phí verification + CASA trước khi mở tự đăng ký |
 
 ---
 
@@ -953,8 +1072,8 @@ Chứng minh 3 năng lực khác biệt: **(1) Reverse Onboarding**, **(2) Appro
 * **Out of scope (Roadmap):** Domain Pack signing/sandbox, RAG/`pgvector`, VS Code Extension, Sales Pack, OpenTelemetry đầy đủ, TopCV/Facebook API, CASA verification.
 
 ### 13.3. Kịch bản demo (≈ 4 phút)
-1. Dán SOP tiếng Việt → hệ thống hỏi lại thông tin thiếu và báo thiếu kết nối Gmail (Readiness **Đỏ**).
-2. Kết nối Gmail → Graph hiển thị trên React Flow, badge chuyển **Xanh/Vàng**.
+1. Đăng ký bằng Google → chọn mẫu **"Sàng lọc CV & mời phỏng vấn"** → trả lời câu hỏi onboarding (tiêu chí, ngưỡng điểm, người duyệt). Graph hiển thị trên React Flow, Readiness **Đỏ** vì chưa kết nối Gmail. *(Phương án khác: dán SOP có sẵn, rồi hệ thống hỏi lại phần còn thiếu.)*
+2. Kết nối Gmail → chạy thử 3 CV (không gửi gì) → publish; badge chuyển **Xanh**.
 3. Upload 10 CV (có 2 CV dạng ảnh) → chấm điểm theo từng tiêu chí kèm trích dẫn bằng chứng.
 4. **Batch Approval:** duyệt 6, sửa 1 email, từ chối 1. Run vẫn tiếp tục.
 5. Sửa người nhận của 1 email đã duyệt bằng cách sửa trực tiếp DB → bị Policy Engine chặn.
@@ -962,7 +1081,8 @@ Chứng minh 3 năng lực khác biệt: **(1) Reverse Onboarding**, **(2) Appro
 7. Dashboard: thời gian, chi phí, số CV, số email đã gửi; kèm log AI Gateway cho thấy không có PII.
 
 ### 13.4. Tiêu chí hoàn thành demo
-* Mẫu Graph IR ở mục 6.1 và 10 SOP demo **qua validator trong CI**.
+* Mẫu Graph IR ở mục 6.1, mẫu agent `tpl_hr_screening_invite` và 10 SOP demo **qua validator trong CI**.
+* Từ lúc đăng ký đến khi agent đạt Readiness Xanh: **< 10 phút** (QS-06); chạy thử gửi 0 email (QS-10).
 * 10/10 SOP trong bộ demo biên dịch thành công.
 * Kịch bản 4, 5 và 6 chạy đúng **10/10 lần liên tiếp**.
 * QS-09: 0 PII trong request gửi tới LLM.
@@ -1015,6 +1135,10 @@ Chứng minh 3 năng lực khác biệt: **(1) Reverse Onboarding**, **(2) Appro
 | **Pseudonymization (che PII)** | Thay PII bằng token trước khi gửi LLM; giá trị thật lưu trong `pii_vault`. |
 | **Reverse Onboarding** | Hệ thống tự đọc SOP và yêu cầu người dùng cấp đúng quyền/dữ liệu còn thiếu. |
 | **Readiness Badge** | Nhãn Xanh/Vàng/Đỏ cho biết node đã đủ điều kiện chạy hay chưa (mục 5.5). |
+| **Agent Template** | Mẫu agent trong danh mục của Domain Pack: graph mặc định + câu hỏi onboarding (mục 5.6). |
+| **Installed Agent** | Bản cài một mẫu agent của một tenant, ghim theo version mẫu. |
+| **Preview Run** | Chạy thử trên dữ liệu thật nhưng mọi thao tác ghi/gửi đều bị bỏ qua (`SKIPPED: PREVIEW`). |
+| **DPA** | *Data Processing Agreement*: thỏa thuận xử lý dữ liệu giữa tenant (bên kiểm soát) và nền tảng (bên xử lý). |
 | **TOCTOU** | *Time-of-Check to Time-of-Use*: dữ liệu bị thay đổi giữa lúc duyệt và lúc thực thi. |
 | **Tier 1 / 2 / 3** | Ba cấp tích hợp: Native API, Partner/Enterprise API, Assisted Draft. |
 
@@ -1026,6 +1150,15 @@ Tất cả endpoint yêu cầu xác thực. Tenant được suy ra từ session,
 
 | Method & Path | Mô tả | Role tối thiểu |
 | :--- | :--- | :--- |
+| `POST /v1/signup` | Sau khi đăng nhập Google lần đầu: tạo tenant + user `tenant_admin` | (người dùng mới) |
+| `PUT /v1/tenant/settings` | Tên công ty, domain cho phép, thời hạn lưu dữ liệu… | `tenant_admin` |
+| `POST /v1/tenant/dpa/accept` | Xác nhận DPA `{dpa_version}` | `tenant_admin` |
+| `POST /v1/invitations` · `POST /v1/invitations/{token}/accept` | Mời đồng nghiệp, gán role / chấp nhận lời mời | `tenant_admin` / người được mời |
+| `GET /v1/agent-catalog` | Danh sách mẫu agent của các pack | `viewer` |
+| `POST /v1/agents/install` | `{template_id}` → `installed_agent_id`, `workflow_id` (DRAFT) | `workflow_editor` |
+| `GET /v1/agents/{id}/onboarding` | Câu hỏi onboarding + checklist + Readiness | `workflow_editor` |
+| `PUT /v1/agents/{id}/onboarding/answers/{parameter_id}` | Trả lời một câu hỏi → ghi vào graph/cài đặt, trả về kết quả validator | `workflow_editor` |
+| `POST /v1/rubrics` | Tạo rubric (AI đề xuất từ mô tả, kiểm tra R01/R02/V11) | `workflow_editor` |
 | `POST /v1/sop-documents` | Upload/dán SOP | `workflow_editor` |
 | `POST /v1/compilations` | Tạo job biên dịch (bất đồng bộ) → `compilation_id` | `workflow_editor` |
 | `GET /v1/compilations/{id}/events` | SSE: tiến độ, câu hỏi làm rõ, kết quả validator | `workflow_editor` |
@@ -1034,7 +1167,7 @@ Tất cả endpoint yêu cầu xác thực. Tenant được suy ra từ session,
 | `GET /v1/workflows/{id}/readiness` | Readiness Badge từng node | `viewer` |
 | `POST /v1/connectors/{provider}/oauth/start` · `GET /v1/connectors/oauth/callback` | Kết nối OAuth | `tenant_admin` |
 | `POST /v1/candidates/upload` | Upload CV kèm thông tin consent → `candidate_id[]` | `workflow_editor` |
-| `POST /v1/runs` | Tạo run: `{workflow_version_id, inputs, candidate_ids}` | `workflow_editor` |
+| `POST /v1/runs` | Tạo run: `{workflow_version_id, inputs, candidate_ids, mode: "live" \| "preview"}` | `workflow_editor` |
 | `GET /v1/runs/{id}` | Trạng thái run, budget, tiến độ theo item | `viewer` |
 | `GET /v1/approval-batches/{id}` | Danh sách artifact đã render cần duyệt | `hr_manager` |
 | `PUT /v1/artifacts/{id}` | Sửa artifact → tạo version mới | `hr_manager` |

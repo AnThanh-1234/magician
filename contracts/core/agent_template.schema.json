@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/agent_template.schema.json",
+  "title": "Agent Template v1.5",
+  "description": "Mẫu agent trong danh mục của một Domain Pack (SAD 5.6). Gồm một graph mặc định hợp lệ và danh sách câu hỏi onboarding; mỗi câu trả lời được ghi vào một vị trí xác định. Graph được kiểm tra bằng V01–V11, phần còn lại bằng T01–T03.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["template_id", "version", "pack", "title", "summary", "estimated_setup_minutes", "parameters", "graph"],
+  "properties": {
+    "template_id": { "type": "string", "pattern": "^tpl_[a-z0-9_]+$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "pack": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "estimated_setup_minutes": { "type": "integer", "minimum": 1, "maximum": 120 },
+    "parameters": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/parameter" }
+    },
+    "graph": { "type": "object", "description": "Graph IR mặc định (đã điền giá trị default)." }
+  },
+  "$defs": {
+    "parameter": {
+      "type": "object",
+      "required": ["id", "kind", "step", "question", "required"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "kind": {
+          "description": "graph_value: ghi vào graph · rubric: tạo rubric qua hội thoại rồi ghi rubric_id vào graph · tenant_setting: ghi vào cài đặt tenant (biến vars.* có source tenant_config) · connector: yêu cầu kết nối OAuth",
+          "enum": ["graph_value", "rubric", "tenant_setting", "connector"]
+        },
+        "step": { "description": "Bước onboarding (SAD 5.6) mà câu hỏi thuộc về.", "enum": ["company_settings", "agent_setup", "connect"] },
+        "question": { "type": "string", "minLength": 5 },
+        "help": { "type": "string" },
+        "required": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "enum": ["graph_value", "rubric"] } } },
+          "then": {
+            "required": ["schema", "default", "target"],
+            "properties": {
+              "id": true, "kind": true, "step": true, "question": true, "help": true, "required": true,
+              "schema": { "type": "object" },
+              "default": true,
+              "target": { "$ref": "#/$defs/graphTarget" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "tenant_setting" } } },
+          "then": {
+            "required": ["schema", "setting"],
+            "properties": {
+              "id": true, "kind": true, "step": true, "question": true, "help": true, "required": true,
+              "schema": { "type": "object" },
+              "default": true,
+              "setting": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "connector" } } },
+          "then": {
+            "required": ["provider", "capabilities"],
+            "properties": {
+              "id": true, "kind": true, "step": true, "question": true, "help": true, "required": true,
+              "provider": { "enum": ["google"] },
+              "capabilities": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "graphTarget": {
+      "description": "Vị trí ghi câu trả lời: JSON Pointer tính từ gốc graph, hoặc từ một node (theo id) nếu có 'node'.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointer"],
+      "properties": {
+        "node": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "pointer": { "type": "string", "pattern": "^(/[^/]+)+$" }
+      }
+    }
+  }
+}
