@@ -1,0 +1,177 @@
+{
+  "policy_id": "sp_backend_developer",
+  "version": 1,
+  "title": "Backend Developer (Python)",
+  "scale": [
+    {
+      "value": 0,
+      "label": "Không có"
+    },
+    {
+      "value": 1,
+      "label": "Cơ bản"
+    },
+    {
+      "value": 2,
+      "label": "Đạt"
+    },
+    {
+      "value": 3,
+      "label": "Vượt"
+    }
+  ],
+  "groups": [
+    {
+      "id": "technical",
+      "label": "Chuyên môn",
+      "weight": 50
+    },
+    {
+      "id": "experience",
+      "label": "Kinh nghiệm",
+      "weight": 35
+    },
+    {
+      "id": "other",
+      "label": "Khác",
+      "weight": 15
+    }
+  ],
+  "criteria": [
+    {
+      "id": "python_experience",
+      "group": "experience",
+      "weight": 100,
+      "description": "Kinh nghiệm lập trình Python trong dự án thực tế",
+      "anchors": {
+        "0": "Không nhắc tới Python",
+        "1": "Dưới 1 năm, hoặc chỉ có dự án cá nhân / đồ án",
+        "2": "1–3 năm trong dự án thực tế",
+        "3": "Trên 3 năm, có vai trò dẫn dắt kỹ thuật"
+      }
+    },
+    {
+      "id": "web_framework",
+      "group": "technical",
+      "weight": 35,
+      "description": "Làm việc với FastAPI, Django hoặc Flask",
+      "anchors": {
+        "0": "Không có",
+        "1": "Có học / dự án nhỏ",
+        "2": "Dùng trong dự án thực tế",
+        "3": "Thiết kế kiến trúc hoặc tối ưu hiệu năng"
+      }
+    },
+    {
+      "id": "sql_database",
+      "group": "technical",
+      "weight": 35,
+      "description": "Thiết kế và truy vấn cơ sở dữ liệu quan hệ",
+      "anchors": {
+        "0": "Không có",
+        "1": "Truy vấn cơ bản",
+        "2": "Thiết kế schema, viết truy vấn phức tạp",
+        "3": "Tối ưu index, xử lý dữ liệu lớn"
+      }
+    },
+    {
+      "id": "testing",
+      "group": "technical",
+      "weight": 15,
+      "description": "Viết unit test hoặc integration test",
+      "anchors": {
+        "0": "Không có",
+        "1": "Có nhắc tới",
+        "2": "Viết test thường xuyên",
+        "3": "Xây dựng chiến lược test / CI"
+      }
+    },
+    {
+      "id": "cloud_devops",
+      "group": "technical",
+      "weight": 15,
+      "description": "Docker, CI/CD hoặc triển khai lên cloud",
+      "anchors": {
+        "0": "Không có",
+        "1": "Có dùng Docker",
+        "2": "Tự dựng CI/CD hoặc deploy",
+        "3": "Vận hành hệ thống production"
+      }
+    },
+    {
+      "id": "english_reading",
+      "group": "other",
+      "weight": 100,
+      "description": "Đọc hiểu tài liệu kỹ thuật tiếng Anh",
+      "anchors": {
+        "0": "Không có thông tin",
+        "1": "Có chứng chỉ / tự đánh giá cơ bản",
+        "2": "Làm việc với tài liệu tiếng Anh",
+        "3": "Làm việc trong môi trường tiếng Anh"
+      }
+    }
+  ],
+  "knockouts": [
+    {
+      "criterion": "python_experience",
+      "min_level": 1,
+      "on_fail": "D"
+    }
+  ],
+  "job_levels": [
+    {
+      "id": "junior",
+      "label": "Junior",
+      "requirements": {
+        "python_experience": 1,
+        "sql_database": 1
+      }
+    },
+    {
+      "id": "middle",
+      "label": "Middle",
+      "requirements": {
+        "python_experience": 2,
+        "web_framework": 2,
+        "sql_database": 2
+      }
+    },
+    {
+      "id": "senior",
+      "label": "Senior",
+      "requirements": {
+        "python_experience": 3,
+        "web_framework": 3,
+        "sql_database": 2,
+        "testing": 2
+      }
+    }
+  ],
+  "on_level_mismatch": "hold",
+  "tiers": [
+    {
+      "id": "A",
+      "label": "Mời phỏng vấn ngay",
+      "min_score": 80,
+      "route": "advance"
+    },
+    {
+      "id": "B",
+      "label": "HM xem xét",
+      "min_score": 65,
+      "route": "review"
+    },
+    {
+      "id": "C",
+      "label": "Lưu talent pool",
+      "min_score": 50,
+      "route": "hold"
+    },
+    {
+      "id": "D",
+      "label": "Không phù hợp",
+      "min_score": 0,
+      "route": "reject"
+    }
+  ]
+}

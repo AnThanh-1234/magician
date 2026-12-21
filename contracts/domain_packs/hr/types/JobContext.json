@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JobContext",
+  "description": "Phạm vi ref 'job.*' trong graph: thông tin vị trí tuyển dụng của run, lấy từ config snapshot. Không chứa PII của HM hay recruiter (DD-01 mục 5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "title",
+    "department_id",
+    "open_levels",
+    "scoring_policy"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "department_id": {
+      "type": "string"
+    },
+    "open_levels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scoring_policy": {
+      "$ref": "types/PolicyRef.json"
+    }
+  }
+}

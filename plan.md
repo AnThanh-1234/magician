@@ -18,15 +18,16 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 │   │   ├── graph_ir/         # graph.schema.json, expression.schema.json
 │   │   ├── capability.schema.json
 │   │   ├── capabilities.json # email.send, calendar.freebusy, calendar.book
-│   │   ├── types/            # ArtifactRef, EmailTemplate, RenderedEmail
-│   │   └── policy/           # sensitive_terms.json, rubric.schema.json
+│   │   ├── types/            # ArtifactRef, EmailTemplate, RenderedEmail, PolicyRef
+│   │   └── policy/           # sensitive_terms.json, scoring/approval policy, tier/approval preset schema
 │   └── domain_packs/
 │       └── hr/               # Domain Pack đầu tiên
 │           ├── pack.json, capabilities.json   # candidate.update_status
-│           ├── types/        # CvDocument, CandidateProfile, ScreeningResult
-│           ├── rubrics/      # rb_backend_developer.json
+│           ├── types/        # CvDocument, CandidateProfile, ScreeningResult, JobContext
+│           ├── scoring_policies/, tier_presets/, approval_policies/, approval_presets/   # policy-as-data (DD-01)
+│           ├── job_requisition.schema.json
 │           ├── templates/    # tpl_hr_screening_invite.json (mẫu agent cho danh mục, SAD 5.6)
-│           └── examples/     # hr_screening.v1_5.json + invalid/ (20 mẫu sai + expected.json)
+│           └── examples/     # hr_screening.v1_6.json, jobs/, patches/, invalid/ (26 mẫu sai + expected.json)
 ├── backend/                  # Python: FastAPI app + worker
 │   ├── app/                  # platform-api, ai-compiler, integration-gateway (module riêng)
 │   ├── worker/               # execution-worker, reconciler, outbox_publisher
@@ -69,9 +70,10 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 - [x] Kiểu dữ liệu: core (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`), hr (`CvDocument`, `CandidateProfile`, `ScreeningResult`).
 - [ ] `approval/manifest.schema.json`, `approval/artifact.schema.json` (làm cùng migrations ở 2.3).
 - [ ] `events/*.schema.json`: `workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`.
-- [x] `domain_packs/hr/examples/hr_screening.v1_5.json`: copy từ SAD 6.1 (test đảm bảo README và file luôn giống nhau).
+- [x] `domain_packs/hr/examples/hr_screening.v1_6.json`: copy từ SAD 6.1 (test đảm bảo README và file luôn giống nhau).
 - [x] `core/agent_template.schema.json` + mẫu agent `domain_packs/hr/templates/tpl_hr_screening_invite.json` (8 câu hỏi onboarding, SAD 5.6); capability có `connector_provider`.
-- [x] `examples/invalid/*.json`: **20 mẫu sai** (phủ đủ V01–V11), mỗi mẫu ứng với một luật validator (node không tồn tại, `ref` sai phạm vi, external thiếu approval, cycle, sai kiểu khi so sánh...).
+- [x] Policy-as-data (DD-01 Phase 0): Scoring Policy, Tier Preset, Approval Policy, Approval Preset, Job Requisition, Graph Patch (schema + mẫu).
+- [x] `examples/invalid/*.json`: **26 mẫu sai** (sinh bằng `backend/tools/gen_invalid_examples.py`, CI kiểm tra không lệch) (phủ đủ V01–V11), mỗi mẫu ứng với một luật validator (node không tồn tại, `ref` sai phạm vi, external thiếu approval, cycle, sai kiểu khi so sánh...).
 
 ### 2.2. Static Validator (`backend/validator/`)
 Các luật kiểm tra (SAD 6.4, bước 5):
@@ -79,13 +81,14 @@ Các luật kiểm tra (SAD 6.4, bước 5):
 - [x] V02: `node_id` duy nhất và đúng định dạng.
 - [x] V03: mọi node được nhắc trong `edges`, `body`, `entry`, `requires_approval` đều tồn tại.
 - [x] V04: DAG, không có cycle ngoài `foreach`; node trong body không có edge ra ngoài body.
-- [x] V05: `condition` có đúng 2 edge ra (`when: true/false`); edge ra từ `human_approval` dùng `when: approved`.
-- [x] V06: mọi `ref` resolve được trong phạm vi hợp lệ (`inputs`, `vars`, `trigger`, `item.<item_var>`, `nodes.<id>.output` của node đứng trước).
+- [x] V05: `condition` có đúng 2 edge ra (`when: true/false`); `switch` phủ đủ giá trị enum, không có nhánh chết; `human_approval` chỉ dùng `approved`/`rejected`/`timed_out`.
+- [x] V06: mọi `ref` resolve được trong phạm vi hợp lệ (`inputs`, `vars`, `trigger`, `item.<item_var>`, `job.*`, `nodes.<id>.output` của node dominator).
 - [x] V07: kiểu dữ liệu khớp ở mức field (đối chiếu `output_schema` / `inputs_schema` / `trigger_schema`).
 - [x] V08: capability tồn tại trong registry, đúng `capability_version`.
-- [x] V09: node có `side_effect = external` phải có `requires_approval` trỏ tới một `human_approval` đứng trước trên đường đi.
+- [x] V09: node có `side_effect = external` phải có `requires_approval` trỏ tới một `human_approval` `purpose: content` nằm trên mọi đường đi tới nó.
 - [x] V10: node thực thi có đủ `timeout_ms`, `retry_policy`, `on_error`.
-- [x] V11: chặn tiêu chí nhạy cảm trong rubric (danh sách từ khóa và biến đại diện, SAD 9.5).
+- [x] V11 / S06: chặn tiêu chí nhạy cảm trong Scoring Policy (danh sách từ khóa và biến đại diện, SAD 9.5).
+- [x] S01–S06 (Scoring Policy, Tier Preset), A01–A04 (Approval Policy, Preset), J01–J03 (Job), G01–G05 (Graph Patch, `resolved_hash`).
 - [x] T01–T03 cho mẫu agent: schema; target trỏ đúng vị trí và default khớp graph; biến `tenant_config` và capability cần kết nối đều có câu hỏi.
 - [x] Output lỗi dạng có cấu trúc `{rule, node_id, path, message}`, để compiler dùng được trong vòng tự sửa.
 
@@ -118,7 +121,7 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 ## 3. Phase 1: Compiler MVP (tuần 3–5, cải thiện tiếp tới tuần 9)
 
 - [x] Chốt LLM provider và model (ADR-008): Claude Opus 5.5 cho Compiler, Claude Haiku 5.5 cho runtime; danh sách model trong `contracts/core/pack.json`, validator V08 kiểm tra.
-- [ ] Viết AI Gateway bằng Anthropic Python SDK: pin model, `effort`, structured outputs, prompt caching (system prompt + rubric), Batch API cho sàng lọc, log request đã redact, cache theo `input_hash`, đếm token và chi phí.
+- [ ] Viết AI Gateway bằng Anthropic Python SDK: pin model, `effort`, structured outputs, prompt caching (system prompt + scoring policy), Batch API cho sàng lọc, log request đã redact, cache theo `input_hash`, đếm token và chi phí.
 - [ ] Đo chi phí thật trên golden dataset (QS-05 < 0.01 USD/CV); nếu Haiku chấm điểm chưa đạt thì thử Sonnet 5.5 cho `score_cv`.
 - [ ] Pipeline 7 giai đoạn dạng job bất đồng bộ; stream tiến độ qua SSE.
 - [ ] Requirement Resolution: sinh câu hỏi làm rõ kèm loại thông tin thiếu (config / connector / policy).
@@ -128,7 +131,7 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 - [ ] Golden dataset **30 SOP** (tuần 5), **50 SOP** (tuần 9).
 
 - [ ] **Onboarding theo mẫu (cách vào b):** áp câu trả lời vào graph/cài đặt theo `target`, chạy validator sau mỗi câu, trả Readiness.
-- [ ] Tạo rubric từ mô tả tự do: AI đề xuất tiêu chí + trọng số, kiểm tra R01/R02/V11, HR chỉnh.
+- [ ] Tạo rubric từ mô tả tự do: AI đề xuất tiêu chí + anchor + tier, kiểm tra S01–S06, HR chỉnh; báo cáo độ phủ khi dịch SOP/JD thành policy (DD-01 11.1).
 
 **Exit Criteria:** Schema validity ≥ 98%, Graph F1 ≥ 80% trên 30 SOP (Demo: ≥ 85% trên 50 SOP).
 
@@ -140,7 +143,10 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 - [ ] State machine cho Run và Node đúng sơ đồ SAD 7.1, kèm quy tắc tổng hợp trạng thái run. Viết dạng bảng transition để test được.
 - [ ] Executor cho từng loại node; `foreach` với `max_concurrency`.
 - [ ] Evaluator cho Expression AST (dùng chung type-checker với validator).
-- [ ] Hàm `post_process` đã đăng ký: `rubric_weighted_sum`.
+- [ ] Hàm `post_process` đã đăng ký: `scoring_policy_evaluate` (DD-01 6.4, test với ví dụ 65.0 → B / review / middle).
+- [ ] Executor `switch` và OR-join (cạnh không được kích hoạt → `SKIPPED`).
+- [ ] Approval task theo Approval Policy: resolve người duyệt (role / relation / users / group), mode any/all/quorum, ttl, escalate, `PAUSED (NO_ELIGIBLE_APPROVER)`.
+- [ ] Snapshot policy + resolved graph vào config snapshot của run.
 - [ ] Execution Budget: tính `base + per_item × n` lúc bắt đầu run, `PAUSED` khi vượt ngưỡng.
 - [ ] Artifact có version, render template với `pii_vault`.
 - [ ] Approval Manifest + consume gắn `ledger_id`; giao thức T1 → gọi API → T2 (SAD 7.2).
@@ -220,7 +226,7 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 
 ## 10. Việc tiếp theo ngay
 
-1. [x] Contracts (core + HR pack), Static Validator V01–V11, 20 mẫu sai, mẫu agent HR + luật T01–T03, 55 test, CI.
+1. [x] Contracts (core + HR pack), Static Validator V01–V11, 26 mẫu sai, mẫu agent HR + luật T01–T03, policy-as-data + graph patch (DD-01 Phase 0, luật S/A/J/G), 135 test, CI.
 2. [ ] `docker-compose.yml` (postgres 16, minio) + migrations toàn bộ ERD với RLS (mục 2.3). Cần cài Docker.
 3. [ ] Schema `approval/` và `events/`.
 4. [ ] Test RLS chéo tenant trong CI (Postgres service container).

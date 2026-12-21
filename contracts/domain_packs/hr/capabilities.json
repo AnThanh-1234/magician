@@ -10,11 +10,27 @@
       "input_schema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["candidate_id", "status"],
+        "required": [
+          "candidate_id",
+          "status"
+        ],
         "properties": {
-          "candidate_id": { "type": "string" },
-          "status": { "enum": ["screened_out", "shortlisted", "invited", "rejected_by_hr"], "type": "string" },
-          "reason_code": { "type": "string" }
+          "candidate_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "screened_out",
+              "talent_pool",
+              "shortlisted",
+              "invited",
+              "rejected_by_reviewer"
+            ],
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          }
         }
       },
       "output_schema": null

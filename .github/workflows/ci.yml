@@ -19,7 +19,18 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
-      - name: Validate mẫu Graph IR, rubric và mẫu agent
-        run: python -m validator ../contracts/domain_packs/*/examples/*.json ../contracts/domain_packs/*/rubrics/*.json ../contracts/domain_packs/*/templates/*.json
+      - name: Validate graph mẫu, policy, preset, mẫu agent, job và patch
+        run: >-
+          python -m validator
+          ../contracts/domain_packs/*/examples/*.json
+          ../contracts/domain_packs/*/examples/jobs/*.json
+          ../contracts/domain_packs/*/examples/patches/*.json
+          ../contracts/domain_packs/*/scoring_policies/*.json
+          ../contracts/domain_packs/*/tier_presets/*.json
+          ../contracts/domain_packs/*/approval_policies/*.json
+          ../contracts/domain_packs/*/approval_presets/*.json
+          ../contracts/domain_packs/*/templates/*.json
+      - name: Bộ ví dụ sai đã được sinh lại từ graph mẫu
+        run: python tools/gen_invalid_examples.py && git diff --exit-code ../contracts/domain_packs/hr/examples/invalid
       - name: Test (gồm mẫu sai phải bị bắt đúng luật, README khớp contracts)
         run: pytest -q

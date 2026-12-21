@@ -18,6 +18,7 @@
 | **v1.5.1** | 2026-12-21 | **Người dùng mục tiêu:** tách 4 vai trò (người dùng / người duyệt / người mua / người chặn), định nghĩa khách hàng mục tiêu (ICP) và tiêu chí loại trừ, 6 giả định H1–H6 cần kiểm chứng (`research/interview_guide.md`). Thêm **2 cách vào** cho Reverse Onboarding (dán SOP hoặc hội thoại từ base graph). Thêm R11 (doanh nghiệp không có SOP viết sẵn), R12 (chỉ hỗ trợ Gmail). |
 | **v1.5.2** | 2026-12-21 | **Đăng ký & onboarding agent** (mục 5.6): danh mục mẫu agent trong Domain Pack (`templates/`, kiểm tra bằng luật T01–T03 trong CI), luồng 8 bước từ đăng ký tới agent chạy được, **chạy thử (preview run)** không gửi gì ra ngoài, onboarding có người hỗ trợ ở MVP, thỏa thuận xử lý dữ liệu (DPA), gói & hạn mức. Thêm 4 bảng vào ERD, sequence (4), API onboarding, QS-06/QS-10, R13. Capability có thêm `connector_provider`. |
 | **v1.5.3** | 2026-12-21 | **Chốt model (ADR-008):** Claude Opus 5.5 cho Compiler (ít lần gọi, cần hiểu nghiệp vụ), Claude Haiku 5.5 cho runtime (`parse_cv`, `score_cv`, `draft_email`). Bỏ `temperature` (model mới không nhận tham số này), thay bằng `effort`. Danh sách model được phép nằm trong `contracts/core/pack.json`, validator (V08) chặn graph dùng model khác. Hạ mục tiêu chi phí xuống < 0.01 USD/CV và cập nhật budget. |
+| **v1.6** | 2026-12-21 | **Tùy biến quy trình theo doanh nghiệp** (thiết kế chi tiết: [DD-01](docs/design/DD-01_tuy_bien_quy_trinh.md)). Graph IR v1.6: node `switch` (kiểm tra phủ đủ nhánh), `human_approval` tách `decision`/`content` và trỏ tới `policy_slot`, nhánh `rejected`/`timed_out`, phạm vi ref `job.*`, V06 dùng dominator (OR-join). **Scoring Policy** thay Rubric (thang mức + anchor, nhóm, knockout, cấp bậc, tier → route). **Approval Policy** + 4 preset (HR tự quyết / HM chọn, HR gửi / HM duyệt email / thêm trưởng phòng cho senior). Role `hiring_manager`. Job Requisition là đơn vị cấu hình. **Graph patch** để tenant sửa graph mà vẫn nâng cấp được mẫu. Luật mới S01–S06, A01–A04, J01–J03, G01–G05. ADR-011–013, QS-11–16. |
 
 ### Ánh xạ mục tài liệu ↔ arc42
 
@@ -53,7 +54,7 @@ Có **hai cách vào** (vì nhiều doanh nghiệp không có quy trình viết 
 ### 1.2. Mục tiêu chất lượng (Quality Goals)
 1. **Đơn giản hóa vận hành ở MVP, mở rộng đa nghiệp vụ:** **Modular Monolith + Worker** (4 khối logic, gộp thành 2 tiến trình ở Demo profile). Mỗi nghiệp vụ (HR, Sales, CSKH...) được đóng gói thành **Domain Pack**.
 2. **An toàn thực thi (Safety & Approval Integrity):** Mọi capability có `side_effect = external` bắt buộc đi qua Policy Engine và Approval Manifest bất biến, gắn với **đúng version artifact đã duyệt**. Approval được kiểm tra lại **ngay tại thời điểm thực thi** để chống TOCTOU. Có **Batch Approval** để duyệt nhanh mà vẫn giữ hash riêng cho từng email.
-3. **Tính xác định (Determinism):** Quy tắc cứng (ngưỡng điểm, rẽ nhánh, tổng điểm theo rubric) chạy bằng **Expression AST** và hàm hậu xử lý tất định. LLM chỉ đánh giá từng tiêu chí, **bắt buộc kèm bằng chứng**; LLM không quyết định điểm cuối cùng.
+3. **Tính xác định (Determinism):** Quy tắc cứng (điểm, tier, route theo Scoring Policy, rẽ nhánh) chạy bằng **Expression AST** và hàm hậu xử lý tất định. LLM chỉ đánh giá từng tiêu chí, **bắt buộc kèm bằng chứng**; LLM không quyết định điểm cuối cùng.
 4. **Tính đúng đắn khi gặp lỗi (Fault Tolerance & Reconciliation):** Không tuyên bố *exactly-once* với API bên ngoài. Dùng **at-least-once + idempotent execution + Tool Execution Ledger + reconciliation**. Mỗi thao tác logic chỉ có tối đa **một** lần thực thi đang hiệu lực, do DB đảm bảo.
 5. **Độ chính xác biên dịch (Compilation Fidelity):** Graph IR phải phản ánh đúng ngữ nghĩa SOP. Chỗ nào mơ hồ thì hỏi lại, không tự đoán. Đo bằng golden dataset (30 SOP ở cuối Phase 1, 50 ở Demo, ≥150 ở Roadmap).
 6. **Bảo vệ dữ liệu cá nhân (Privacy by Design):** LLM chỉ nhận văn bản **đã che PII**. PII thật chỉ được điền vào ở bước render nội bộ, và có thể xóa theo yêu cầu của ứng viên.
@@ -184,7 +185,7 @@ TopCV và Facebook là nguồn CV chính ở Việt Nam nhưng không có API c�
 | **Database & Queue** | PostgreSQL ≥ 15 | Relational, Graph IR (`JSONB`), Ledger, Outbox, Job Queue |
 | **Object Storage** | MinIO (demo) / S3-compatible (prod) | SOP, CV gốc, artifact |
 | **Secret Management** | Envelope encryption (demo); KMS / Vault (prod) | OAuth refresh token |
-| **LLM** | Anthropic API qua AI Gateway: **Claude Opus 5.5** (`claude-opus-5-5`) cho Compiler, **Claude Haiku 5.5** (`claude-haiku-5-5`) cho runtime | Structured outputs theo `output_schema`; `effort` thay cho `temperature`; prompt caching cho system prompt + rubric; Batch API (-50%) cho sàng lọc không cần tức thì; cache output compiler theo hash đầu vào |
+| **LLM** | Anthropic API qua AI Gateway: **Claude Opus 5.5** (`claude-opus-5-5`) cho Compiler, **Claude Haiku 5.5** (`claude-haiku-5-5`) cho runtime | Structured outputs theo `output_schema`; `effort` thay cho `temperature`; prompt caching cho system prompt + Scoring Policy; Batch API (-50%) cho sàng lọc không cần tức thì; cache output compiler theo hash đầu vào |
 | **Observability** | Structured JSON log có redaction (demo); OpenTelemetry + Prometheus/Grafana (Phase 6) | |
 
 ---
@@ -403,6 +404,8 @@ erDiagram
   }
 ```
 
+Các bảng cho tùy biến quy trình (`JOB_REQUISITIONS`, `DEPARTMENTS`, `JOB_MEMBERS`, `SCORING_POLICIES`, `APPROVAL_POLICIES`, `JOB_POLICY_BINDINGS`, `APPROVAL_TASKS`, `APPROVAL_TASK_ASSIGNEES`, `TENANT_WORKFLOWS`) được mô tả ở [DD-01 mục 15](docs/design/DD-01_tuy_bien_quy_trinh.md).
+
 Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_type, payload, created_at, published_at)` và `PROCESSED_EVENTS(consumer, event_id, processed_at)` được mô tả ở mục 7.5.
 
 ### 5.4. Xác thực, Phân quyền & Chủ sở hữu Connector
@@ -416,6 +419,7 @@ Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_
 | `workflow_editor` | Tạo/biên dịch/publish workflow, chạy run |
 | `hr_manager` | Duyệt / từ chối / sửa artifact trong checkpoint |
 | `operator` | Xem và xử lý thao tác `UNKNOWN`, resume run bị `PAUSED` |
+| `hiring_manager` | Xem ứng viên và duyệt task **chỉ trong các vị trí mình là HM** (quyền = role + relation, DD-01 mục 9) |
 | `viewer` | Chỉ xem |
 
 * **Chủ sở hữu connector:** khuyến nghị **connector của tenant** gắn với hộp thư dùng chung (ví dụ `tuyendung@company.vn`), `owner_type = tenant`. Connector cá nhân (`owner_type = user`) sẽ chuyển `DISCONNECTED` khi user bị vô hiệu hóa, và mọi node dùng connector đó chuyển Readiness **Đỏ**.
@@ -425,7 +429,7 @@ Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_
 
 | Màu | Điều kiện |
 | :--- | :--- |
-| **Xanh (`READY`)** | (1) Mọi capability có connector `CONNECTED`, token còn hạn; (2) mọi cấu hình bắt buộc (`input_mapping`, rubric, template) đã đủ; (3) node có `side_effect = external` có `requires_approval` hợp lệ. |
+| **Xanh (`READY`)** | (1) Mọi capability có connector `CONNECTED`, token còn hạn; (2) mọi cấu hình bắt buộc (`input_mapping`, scoring policy, approval policy cho mọi `policy_slot`, template) đã đủ, mỗi bước duyệt có ≥ 1 người đủ điều kiện; (3) node có `side_effect = external` có `requires_approval` hợp lệ. |
 | **Vàng (`WARNING`)** | Chạy được nhưng có cảnh báo: token hết hạn trong < 72 giờ, connector ở chế độ *Testing*, thiếu cấu hình tùy chọn, budget mặc định có thể không đủ cho số item dự kiến. |
 | **Đỏ (`BLOCKED`)** | Thiếu cấu hình bắt buộc, connector thiếu / bị thu hồi / `DISCONNECTED`, hoặc Static Validator báo lỗi. Workflow có node Đỏ thì không được publish hay chạy. |
 
@@ -443,12 +447,12 @@ Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_
 
 | `kind` | Câu trả lời được ghi vào đâu | Ví dụ trong `tpl_hr_screening_invite` |
 | :--- | :--- | :--- |
-| `graph_value` | Một vị trí trong graph (JSON Pointer, có thể tính từ một node) | ngưỡng điểm, duyệt theo lô hay từng email, ai được duyệt, thời hạn duyệt |
-| `rubric` | Tạo rubric qua hội thoại (phải qua R01/R02/V11), rồi ghi `rubric_id` vào graph | tiêu chí lọc CV |
+| `graph_value` | Một vị trí trong graph (JSON Pointer, có thể tính từ một node) | duyệt theo lô hay từng email |
+| `policy_preset` | Chọn preset của pack làm policy mặc định của tenant (`approval` hoặc `tier`) | ai quyết định mời / ai duyệt email; chia ứng viên thành mấy nhóm |
 | `tenant_setting` | `tenant_settings`; graph đọc qua `vars.*` (`source: tenant_config`) | tên công ty, giọng văn email |
 | `connector` | Yêu cầu admin kết nối OAuth | hộp thư gửi email mời |
 
-CI kiểm tra mọi mẫu bằng **V01–V11** (graph) và **T01–T03**: target trỏ đúng chỗ, giá trị trong graph bằng default và hợp lệ theo schema của câu hỏi, mọi biến `tenant_config` đều có câu hỏi, mọi capability có `connector_provider` đều có câu hỏi kết nối (và ngược lại).
+CI kiểm tra mọi mẫu bằng **V01–V11** (graph) và **T01–T03**: target trỏ đúng chỗ, giá trị trong graph bằng default và hợp lệ theo schema của câu hỏi, mọi biến `tenant_config` đều có câu hỏi, mọi capability có `connector_provider` đều có câu hỏi kết nối (và ngược lại), preset duyệt phủ đúng mọi `policy_slot`, khối `customization` (node được bỏ, trường được sửa bằng patch) trỏ tới chỗ có thật. Tiêu chí chấm CV không nằm trong mẫu mà nằm trong **Scoring Policy của từng vị trí tuyển dụng** (DD-01 mục 5–6).
 
 **Luồng đăng ký 8 bước:**
 
@@ -475,30 +479,24 @@ Sau đó agent có thể chuyển `ACTIVE ⇄ PAUSED` (tạm dừng, token hết
 
 ---
 
-## 6. Đặc tả Graph IR v1.5 & Compiler
+## 6. Đặc tả Graph IR v1.6 & Compiler
 
 ### 6.1. Mẫu Graph IR hợp lệ (đã kiểm tra bằng validator trong CI)
 
-File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `node_id` theo dạng `^[a-z][a-z0-9_]*$`; mọi object trong JSON Schema dùng `additionalProperties: false`. Kiểu dữ liệu được tham chiếu bằng tên (`output_schema: "CandidateProfile"`) hoặc `{"$ref": "types/<Tên>.json"}`: kiểu dùng chung (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`) nằm ở `contracts/core/types/`, kiểu riêng HR (`CvDocument`, `CandidateProfile`, `ScreeningResult`) ở `contracts/domain_packs/hr/types/`.
+File: `contracts/domain_packs/hr/examples/hr_screening.v1_6.json`. Cách chấm, chia nhóm và ai duyệt **không nằm trong graph** mà nằm trong Scoring Policy và Approval Policy gắn theo vị trí tuyển dụng (DD-01). Quy ước: `node_id` theo dạng `^[a-z][a-z0-9_]*$`; mọi object trong JSON Schema dùng `additionalProperties: false`. Kiểu dữ liệu được tham chiếu bằng tên (`output_schema: "CandidateProfile"`) hoặc `{"$ref": "types/<Tên>.json"}`: kiểu dùng chung (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`, `PolicyRef`) nằm ở `contracts/core/types/`, kiểu riêng HR (`CvDocument`, `CandidateProfile`, `ScreeningResult`, `JobContext`) ở `contracts/domain_packs/hr/types/`.
 
 ```json
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "workflow_id": "wf_hr_screening",
-  "workflow_version": 5,
+  "workflow_version": 6,
   "inputs_schema": {
     "type": "object",
-    "properties": {
-      "job_title": { "type": "string", "minLength": 1 },
-      "rubric_id": { "type": "string" },
-      "min_score": { "type": "number", "minimum": 0, "maximum": 100, "default": 70 }
-    },
-    "required": ["job_title", "rubric_id"],
+    "properties": { "job_id": { "type": "string", "minLength": 1 } },
+    "required": ["job_id"],
     "additionalProperties": false
   },
-  "variables": {
-    "company_name": { "type": "string", "source": "tenant_config" }
-  },
+  "variables": { "company_name": { "type": "string", "source": "tenant_config" } },
   "nodes": [
     {
       "id": "trigger_1",
@@ -506,9 +504,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       "event_source": "manual.upload",
       "trigger_schema": {
         "type": "object",
-        "properties": {
-          "attachments": { "type": "array", "items": { "$ref": "types/CvDocument.json" }, "minItems": 1 }
-        },
+        "properties": { "attachments": { "type": "array", "items": { "$ref": "types/CvDocument.json" }, "minItems": 1 } },
         "required": ["attachments"],
         "additionalProperties": false
       },
@@ -522,7 +518,18 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       "items": { "ref": "trigger.attachments", "type": "array" },
       "item_var": "cv",
       "entry": "parse_cv",
-      "body": ["parse_cv", "score_cv", "check_score", "log_rejected", "draft_email", "hr_approve_email", "send_email"],
+      "body": [
+        "parse_cv",
+        "score_cv",
+        "route_candidate",
+        "shortlist_review",
+        "mark_talent_pool",
+        "log_rejected",
+        "log_reviewer_rejected",
+        "draft_email",
+        "hr_approve_email",
+        "send_email"
+      ],
       "max_concurrency": 15,
       "on_item_failure": "continue"
     },
@@ -530,9 +537,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       "id": "parse_cv",
       "type": "llm_task",
       "prompt_template": "cv_parser_v2",
-      "input_mapping": {
-        "cv_text": { "ref": "item.cv.redacted_text", "type": "string" }
-      },
+      "input_mapping": { "cv_text": { "ref": "item.cv.redacted_text", "type": "string" } },
       "output_schema": "CandidateProfile",
       "model_policy": { "model_id": "claude-haiku-5-5", "effort": "low" },
       "timeout_ms": 30000,
@@ -542,26 +547,47 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
     {
       "id": "score_cv",
       "type": "llm_task",
-      "prompt_template": "cv_screening_v1",
+      "prompt_template": "cv_screening_v2",
       "input_mapping": {
         "profile": { "ref": "nodes.parse_cv.output", "type": "object" },
-        "rubric_id": { "ref": "inputs.rubric_id", "type": "string" }
+        "scoring_policy": { "ref": "job.scoring_policy", "type": "object" },
+        "open_levels": { "ref": "job.open_levels", "type": "array" }
       },
       "output_schema": "ScreeningResult",
-      "post_process": "rubric_weighted_sum",
+      "post_process": "scoring_policy_evaluate",
       "model_policy": { "model_id": "claude-haiku-5-5", "effort": "medium" },
       "timeout_ms": 30000,
       "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "RATE_LIMIT"] },
       "on_error": "continue"
     },
     {
-      "id": "check_score",
-      "type": "condition",
-      "expression": {
-        "operator": "greater_than_or_equal",
-        "left": { "ref": "nodes.score_cv.output.score", "type": "number" },
-        "right": { "ref": "inputs.min_score", "type": "number" }
-      }
+      "id": "route_candidate",
+      "type": "switch",
+      "on": { "ref": "nodes.score_cv.output.route", "type": "string" }
+    },
+    {
+      "id": "shortlist_review",
+      "type": "human_approval",
+      "purpose": "decision",
+      "approval_mode": "batch",
+      "policy_slot": "shortlist_review",
+      "subject": { "ref": "nodes.score_cv.output", "type": "object" },
+      "render_context": { "candidate_id": { "ref": "item.cv.candidate_id", "type": "string" } }
+    },
+    {
+      "id": "mark_talent_pool",
+      "type": "tool_call",
+      "capability": "candidate.update_status",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_mark_talent_pool_v1",
+      "input_mapping": {
+        "candidate_id": { "ref": "item.cv.candidate_id", "type": "string" },
+        "status": { "value": "talent_pool", "type": "string" },
+        "reason_code": { "ref": "nodes.score_cv.output.reason_code", "type": "string" }
+      },
+      "timeout_ms": 10000,
+      "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "5XX"] },
+      "on_error": "continue"
     },
     {
       "id": "log_rejected",
@@ -579,11 +605,25 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       "on_error": "continue"
     },
     {
+      "id": "log_reviewer_rejected",
+      "type": "tool_call",
+      "capability": "candidate.update_status",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_mark_rejected_by_reviewer_v1",
+      "input_mapping": {
+        "candidate_id": { "ref": "item.cv.candidate_id", "type": "string" },
+        "status": { "value": "rejected_by_reviewer", "type": "string" }
+      },
+      "timeout_ms": 10000,
+      "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "5XX"] },
+      "on_error": "continue"
+    },
+    {
       "id": "draft_email",
       "type": "llm_task",
       "prompt_template": "invite_email_template_v2",
       "input_mapping": {
-        "job_title": { "ref": "inputs.job_title", "type": "string" },
+        "job_title": { "ref": "job.title", "type": "string" },
         "company_name": { "ref": "vars.company_name", "type": "string" },
         "highlights": { "ref": "nodes.score_cv.output.highlights", "type": "array" }
       },
@@ -596,15 +636,13 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
     {
       "id": "hr_approve_email",
       "type": "human_approval",
+      "purpose": "content",
       "approval_mode": "batch",
+      "policy_slot": "hr_approve_email",
       "approval_scope": "email.send",
       "artifact_source": { "ref": "nodes.draft_email.output", "type": "object" },
-      "render_context": {
-        "candidate_id": { "ref": "item.cv.candidate_id", "type": "string" }
-      },
-      "editable": true,
-      "approver_policy": { "roles": ["hr_manager"] },
-      "approval_expiry_policy": { "ttl_hours": 48, "on_expiry": "TIMED_OUT" }
+      "render_context": { "candidate_id": { "ref": "item.cv.candidate_id", "type": "string" } },
+      "editable": true
     },
     {
       "id": "send_email",
@@ -613,9 +651,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       "capability_version": "1.0",
       "logical_operation_id": "op_send_invite_v1",
       "requires_approval": "hr_approve_email",
-      "input_mapping": {
-        "email": { "ref": "nodes.hr_approve_email.output.approved_artifact", "type": "object" }
-      },
+      "input_mapping": { "email": { "ref": "nodes.hr_approve_email.output.approved_artifact", "type": "object" } },
       "timeout_ms": 15000,
       "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "5XX"] },
       "on_error": "pause_for_reconciliation"
@@ -624,9 +660,15 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
   "edges": [
     { "from": "trigger_1", "to": "screen_each_cv" },
     { "from": "parse_cv", "to": "score_cv" },
-    { "from": "score_cv", "to": "check_score" },
-    { "from": "check_score", "to": "draft_email", "when": "true" },
-    { "from": "check_score", "to": "log_rejected", "when": "false" },
+    { "from": "score_cv", "to": "route_candidate" },
+    { "from": "route_candidate", "to": "shortlist_review", "when": "case:advance" },
+    { "from": "route_candidate", "to": "shortlist_review", "when": "case:review" },
+    { "from": "route_candidate", "to": "shortlist_review", "when": "case:manual_review" },
+    { "from": "route_candidate", "to": "mark_talent_pool", "when": "case:hold" },
+    { "from": "route_candidate", "to": "log_rejected", "when": "case:reject" },
+    { "from": "shortlist_review", "to": "draft_email", "when": "approved" },
+    { "from": "shortlist_review", "to": "log_reviewer_rejected", "when": "rejected" },
+    { "from": "shortlist_review", "to": "mark_talent_pool", "when": "timed_out" },
     { "from": "draft_email", "to": "hr_approve_email" },
     { "from": "hr_approve_email", "to": "send_email", "when": "approved" }
   ],
@@ -642,14 +684,17 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
 
 **Phân nhóm node:**
 * **Node thực thi** (`trigger`, `llm_task`, `tool_call`): bắt buộc có `timeout_ms`, `retry_policy` (`max_attempts`, `backoff`, `retry_on`) và `on_error` (`fail_workflow` | `continue` | `goto:<node_id>` | `pause_for_reconciliation`).
-* **Node điều khiển** (`condition`, `foreach`, `human_approval`): không gọi ra ngoài, nên không có retry. `human_approval` có `approval_expiry_policy`.
+* **Node điều khiển** (`condition`, `switch`, `foreach`, `human_approval`): không gọi ra ngoài, nên không có retry. Thời hạn duyệt nằm trong Approval Policy.
 
 **Đặc tả từng loại:**
 * `trigger`: `event_source` (`manual.upload` | `gmail.inbox`), `trigger_schema`.
-* `llm_task`: `prompt_template`, `input_mapping`, `output_schema`, `model_policy` (`model_id` phải thuộc danh sách runtime trong `contracts/core/pack.json`; `effort` = `low`…`max`), `post_process` (tùy chọn, là **hàm tất định đã đăng ký**, ví dụ `rubric_weighted_sum`).
-* `condition`: chỉ có `expression` (AST). **Nhánh được khai báo duy nhất trong `edges`** bằng `when: "true" | "false"`. Dùng `switch` cho trường hợp nhiều nhánh (`when: "<case>"`).
+* `llm_task`: `prompt_template`, `input_mapping`, `output_schema`, `model_policy` (`model_id` phải thuộc danh sách runtime trong `contracts/core/pack.json`; `effort` = `low`…`max`), `post_process` (tùy chọn, là **hàm tất định đã đăng ký**, ví dụ `scoring_policy_evaluate` tính điểm, tier, route, cấp bậc từ mức của từng tiêu chí, DD-01 mục 6.4).
+* `condition`: chỉ có `expression` (AST). **Nhánh được khai báo duy nhất trong `edges`** bằng `when: "true" | "false"`.
+* `switch`: `on` là một ref có kiểu **enum** (ví dụ `nodes.score_cv.output.route`). Edge ra dùng `when: "case:<giá trị>"` hoặc `"default"`. V05 bắt buộc **mọi giá trị enum có nhánh** (hoặc có `default`) và **không có nhánh chết**.
 * `foreach`: `items`, `item_var`, `entry` (node đầu tiên của body), `body`, `max_concurrency`, `on_item_failure` (`continue` | `fail_workflow`). Body là **subgraph**: edge giữa các node trong body được hiểu theo từng item; node trong body không được có edge ra ngoài body. Mỗi item là một nhóm node execution riêng có `item_index`.
-* `human_approval`: `approval_mode` (`single` | `batch`), `approval_scope`, `artifact_source`, `render_context`, `editable`, `approver_policy`, `approval_expiry_policy` (`on_expiry: "TIMED_OUT"`). Edge ra dùng `when: "approved"`. **Output:** `approved_artifact` kiểu `ArtifactRef = { artifact_id, version }`, trỏ tới bản đã render và có thể đã được HR sửa. Input của capability `external` chỉ được lấy từ output này (luật V09).
+* `human_approval`: `purpose`, `approval_mode` (`single` | `batch`), `policy_slot`, `render_context`. Ai duyệt, mấy bước, thời hạn, escalate nằm trong **Approval Policy** gắn vào `policy_slot` theo job → tenant → pack (DD-01 mục 8). Edge ra: `approved` (bắt buộc), `rejected`, `timed_out`.
+  * `purpose: "decision"` (có mời ứng viên không): `subject` là snapshot được duyệt. Không mở khóa được thao tác `external` (V09).
+  * `purpose: "content"` (nội dung gửi ra ngoài): `approval_scope`, `artifact_source`, `editable`. **Output:** `approved_artifact` kiểu `ArtifactRef = { artifact_id, version }`, trỏ tới bản đã render và có thể đã được HR sửa. Input của capability `external` chỉ được lấy từ output này, và node duyệt phải nằm trên **mọi** đường tới thao tác đó (V09).
 * `tool_call`: `capability`, `capability_version`, `logical_operation_id` (compiler sinh, ổn định theo `workflow_version`), `input_mapping`, `requires_approval` (bắt buộc nếu capability có `side_effect = external`).
 
 **Phân loại capability** (khai báo trong Capability Contract, do `capability_registry` quản lý):
@@ -672,7 +717,8 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
 | `vars.*` | Hằng số cấu hình của tenant hoặc Domain Pack |
 | `trigger.*` | Payload của trigger (theo `trigger_schema`) |
 | `item.<item_var>.*` | Phần tử hiện tại trong `foreach` (ví dụ `item.cv.candidate_id`) |
-| `nodes.<node_id>.output.*` | Output của node đã chạy (cùng item nếu nằm trong body) |
+| `nodes.<node_id>.output.*` | Output của node **chắc chắn đã chạy**: node nằm trên mọi đường tới node đang dùng (dominator). Quan trọng với node nhận nhiều nhánh (OR-join). Cùng item nếu nằm trong body |
+| `job.*` | Thông tin vị trí tuyển dụng của run (kiểu `JobContext`, lấy từ config snapshot): `title`, `department_id`, `open_levels`, `scoring_policy`. Không chứa PII của HM/recruiter. Phạm vi do Domain Pack khai báo (`context_scopes`) |
 
 * **Null & ép kiểu:** không ép kiểu ngầm; so sánh khác kiểu bị Static Validation báo lỗi. Giá trị `null` hoặc thiếu field làm mọi phép so sánh trả về `false` (trừ `is_null` và `exists`).
 
@@ -860,11 +906,11 @@ sequenceDiagram
   C->>Q: Claim job
   C-->>HR: (SSE) Câu hỏi làm rõ & Readiness Badge
   HR->>API: Trả lời & Publish
-  HR->>API: Upload 100 CV + inputs (job_title, rubric_id)
+  HR->>API: Upload 100 CV + inputs (job_id)
   API->>Q: INSERT run + outbox_events
   W->>Q: Claim run
   W->>W: Ingestion: trích text/OCR → che PII → tạo candidates
-  W->>W: foreach (conc=15): parse_cv → score_cv → check_score → draft_email
+  W->>W: foreach (conc=15): parse_cv → score_cv → switch(route) → [HM duyệt] → draft_email
   W->>Q: Render artifact v1, tạo checkpoint (batch)
   HR->>API: Batch Approve (sửa 2 dòng → v2, từ chối 3 dòng)
   API->>Q: Tạo manifest cho từng item được duyệt
@@ -986,7 +1032,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 * **Retention:** mặc định 12 tháng kể từ lần xử lý cuối (tenant cấu hình được), sau đó tự động xóa.
 * **Quyền của ứng viên:** xem, sửa, **xóa** (file gốc, `pii_vault`, artifact; vector embedding ở Roadmap) và **phản đối xử lý tự động** (đánh dấu `manual_review_only`, AI không chấm điểm hồ sơ này).
 * **Audit log và quyền xóa:** audit log **chỉ lưu `candidate_id`** và dữ liệu không chứa PII. Khi xóa ứng viên, bản ghi audit được giữ nhưng không còn truy ngược được tới người thật (PII nằm ở `pii_vault` đã bị xóa).
-* **Công bằng tuyển dụng:** Static Validator chặn tiêu chí dựa trên giới tính, tuổi, quê quán, tình trạng hôn nhân, ảnh, **và các biến đại diện đã biết** (năm sinh, năm tốt nghiệp THPT...). Đây là giới hạn đã biết: chặn theo từ khóa có thể bị lách, nên rubric phải được người review. AI chỉ đánh giá kèm bằng chứng; **con người luôn quyết định cuối cùng**.
+* **Công bằng tuyển dụng:** Static Validator chặn tiêu chí dựa trên giới tính, tuổi, quê quán, tình trạng hôn nhân, ảnh, **và các biến đại diện đã biết** (năm sinh, năm tốt nghiệp THPT...). Đây là giới hạn đã biết: chặn theo từ khóa có thể bị lách, nên Scoring Policy phải được người review (luật S06). AI chỉ đánh giá kèm bằng chứng; **con người luôn quyết định cuối cùng**.
 
 ### 9.6. Observability, SLO & Audit Log
 * **Audit Log:** bảng append-only (app role bị `REVOKE UPDATE, DELETE`), có **hash chain** (`row_hash = sha256(prev_hash || row)`), lưu lâu dài. Ghi các sự kiện: ai duyệt / từ chối / sửa artifact, miễn trừ consent, xử lý `UNKNOWN`, xóa ứng viên.
@@ -1017,6 +1063,9 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **008** | 1 provider (Anthropic) qua AI Gateway, 2 model pinned: **Claude Opus 5.5** cho Compiler, **Claude Haiku 5.5** cho runtime; điều chỉnh bằng `effort`; structured outputs; cache output compiler theo `input_hash` | Đa provider động; một model cho tất cả (Opus 5.5: ~0.06 USD/CV; Sonnet 5.5: ~0.03 USD/CV) | Compiler gọi ít nên dùng model mạnh nhất gần như không tốn thêm; runtime gọi ~3 lần/CV nên dùng model rẻ nhất (~0.002 USD/CV); ít biến động, dễ regression test | Model mới **không nhận `temperature`**, nên tính tái lập dựa vào cache + golden dataset; nếu Haiku chấm điểm CV chưa đạt trên golden dataset thì nâng `score_cv` lên Sonnet 5.5 (chỉ sửa danh sách model + graph) |
 | **009** | Artifact có version; manifest trỏ `artifact_id + version` | Hash nội dung trong node output | HR sửa được nội dung mà vẫn chống TOCTOU; gửi đúng bản đã duyệt | Thêm bảng và bước render |
 | **010** | Che PII trước khi gửi LLM; template có placeholder | Gửi CV thô tới LLM | Giảm rủi ro chuyển dữ liệu xuyên biên giới; quyền xóa dữ liệu khả thi | NER có thể sót (R10); chất lượng trích xuất có thể giảm nhẹ |
+| **011** | Policy-as-data: graph mẫu ổn định, khác biệt giữa công ty nằm trong Scoring/Approval Policy có schema, version, validator | Compiler sinh graph riêng cho từng công ty | Một graph được kiểm thử kỹ dùng cho mọi tenant; policy hiển thị thành form, LLM sinh được mà vẫn bị validator chặn | Nhu cầu ngoài khả năng biểu diễn của policy phải sửa graph (ADR-013) |
+| **012** | Tách tier (tên nhóm do công ty đặt) khỏi route (tập cố định của pack, dùng để rẽ nhánh) | Rẽ nhánh theo tên tier | Số nhóm tùy ý mà graph không đổi; `switch` kiểm tra phủ đủ nhánh tĩnh được | Thêm một tầng ánh xạ cần giải thích cho người dùng |
+| **013** | Workflow của tenant = mẫu (có version) + patch; node id của mẫu là hợp đồng công khai | Sao chép rồi sửa graph (fork) | Nâng cấp mẫu vẫn áp lại được thay đổi của tenant; diff nhỏ, dễ duyệt | Phải viết hàm áp patch, xử lý xung đột khi rebase; người viết mẫu phải giữ ổn định node id |
 
 ---
 
@@ -1034,6 +1083,12 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **QS-08** | Idempotency | Cố tạo manifest/ledger thứ hai cho item đã gửi hoặc đang `UNKNOWN` | Bị chặn **trước khi** gọi API (partial unique index / quy tắc ứng dụng) |
 | **QS-09** | Privacy | Kiểm tra toàn bộ request gửi tới LLM trong một run | 0 email / số điện thoại thật xuất hiện (kiểm tra bằng regex trên log của AI Gateway) |
 | **QS-10** | Safety | Chạy thử (preview) với 5 CV đạt ngưỡng | 0 lời gọi adapter, 0 dòng ledger, 0 manifest; 5 email được render để xem |
+| **QS-11** | Determinism | Cùng bộ đánh giá tiêu chí, tính 1000 lần trên các worker khác nhau | Score, tier, route, recommended_level giống hệt nhau |
+| **QS-12** | Isolation | HM của job A mở ứng viên / task của job B | `404`, không thấy trong hộp duyệt |
+| **QS-13** | Safety | Job không còn HM, không có fallback, có CV route `review` | Item `PAUSED (NO_ELIGIBLE_APPROVER)`, Readiness Đỏ, 0 email gửi |
+| **QS-14** | Security | Preset P3: HM đã duyệt email, sau đó HR sửa nội dung | Phê duyệt cũ mất hiệu lực, gửi bị chặn tới khi HM duyệt version mới |
+| **QS-15** | Customizability | Đổi preset P1 → P2 trên cùng 10 CV ở chế độ mô phỏng | Graph không đổi; task giao đúng HM; 0 lời gọi adapter |
+| **QS-16** | Safety | Patch chèn `email.send` thiếu bước duyệt; mẫu lên version mới đổi tên anchor | V09 chặn publish; rebase báo `ANCHOR_MISSING`, workflow vẫn chạy version cũ; cùng mẫu + patch luôn cùng `resolved_hash` |
 
 ---
 
@@ -1159,7 +1214,10 @@ Tất cả endpoint yêu cầu xác thực. Tenant được suy ra từ session,
 | `POST /v1/agents/install` | `{template_id}` → `installed_agent_id`, `workflow_id` (DRAFT) | `workflow_editor` |
 | `GET /v1/agents/{id}/onboarding` | Câu hỏi onboarding + checklist + Readiness | `workflow_editor` |
 | `PUT /v1/agents/{id}/onboarding/answers/{parameter_id}` | Trả lời một câu hỏi → ghi vào graph/cài đặt, trả về kết quả validator | `workflow_editor` |
-| `POST /v1/rubrics` | Tạo rubric (AI đề xuất từ mô tả, kiểm tra R01/R02/V11) | `workflow_editor` |
+| `POST /v1/jobs` · `PUT /v1/jobs/{id}` | Tạo/sửa vị trí tuyển dụng: HM, recruiter, cấp bậc mở, preset duyệt (kiểm tra J01–J03) | `hr_manager` |
+| `POST /v1/scoring-policies` | Tạo Scoring Policy (AI đề xuất từ JD, kiểm tra S01–S06) | `hr_manager` |
+| `POST /v1/approval-policies` | Tạo Approval Policy (kiểm tra A01–A04) | `hr_manager` |
+| `POST /v1/workflows/{id}/patches` | Sửa graph bằng patch (kiểm tra G01–G05 + V01–V11) | `workflow_editor` |
 | `POST /v1/sop-documents` | Upload/dán SOP | `workflow_editor` |
 | `POST /v1/compilations` | Tạo job biên dịch (bất đồng bộ) → `compilation_id` | `workflow_editor` |
 | `GET /v1/compilations/{id}/events` | SSE: tiến độ, câu hỏi làm rõ, kết quả validator | `workflow_editor` |

@@ -1,0 +1,41 @@
+{
+  "policy_id": "ap_recruiter_then_hm",
+  "version": 1,
+  "purpose": "content",
+  "title": "Recruiter soạn, HM duyệt cuối (P3)",
+  "description": "Recruiter duyệt và sửa nội dung, sau đó HM duyệt bản cuối (không sửa). HR sửa lại thì HM phải duyệt lại.",
+  "steps": [
+    {
+      "id": "recruiter_send",
+      "title": "Recruiter duyệt nội dung email",
+      "assignees": {
+        "relation": "job.recruiters"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "expire"
+      },
+      "editable": true
+    },
+    {
+      "id": "hm_final",
+      "title": "Hiring Manager duyệt bản cuối",
+      "assignees": {
+        "relation": "job.hiring_manager"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 24,
+      "on_timeout": {
+        "action": "expire"
+      },
+      "editable": false
+    }
+  ]
+}

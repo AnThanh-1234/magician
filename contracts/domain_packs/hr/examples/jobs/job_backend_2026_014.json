@@ -1,0 +1,25 @@
+{
+  "job_id": "job_backend_2026_014",
+  "title": "Backend Developer (Python)",
+  "department_id": "dep_engineering",
+  "hiring_manager_id": "usr_8f2a",
+  "recruiter_ids": [
+    "usr_11c0"
+  ],
+  "department_head_id": "usr_02d9",
+  "workflow": {
+    "template_id": "tpl_hr_screening_invite",
+    "version": "2.0.0"
+  },
+  "scoring_policy": {
+    "id": "sp_backend_developer",
+    "version": 1
+  },
+  "approval_preset": "apr_hm_decides",
+  "open_levels": [
+    "junior",
+    "middle"
+  ],
+  "headcount": 2,
+  "status": "OPEN"
+}

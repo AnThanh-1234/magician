@@ -1,7 +1,42 @@
 {
   "name": "hr",
-  "version": "0.1.0",
-  "description": "Domain Pack Tuyển dụng (Wedge #1): kiểu dữ liệu CV/ứng viên, capability cập nhật trạng thái ứng viên, rubric mẫu và graph mẫu.",
-  "depends_on": ["core"],
-  "post_process": []
+  "version": "0.2.0",
+  "description": "Domain Pack Tuyển dụng (Wedge #1): kiểu dữ liệu CV/ứng viên, capability cập nhật trạng thái ứng viên, scoring/approval policy, preset và mẫu agent.",
+  "depends_on": [
+    "core"
+  ],
+  "post_process": [],
+  "routes": [
+    "advance",
+    "review",
+    "hold",
+    "reject",
+    "manual_review"
+  ],
+  "system_routes": [
+    "manual_review"
+  ],
+  "relations": {
+    "job.hiring_manager": "hiring_manager_id",
+    "job.recruiters": "recruiter_ids",
+    "department.head": "department_head_id"
+  },
+  "context_scopes": {
+    "job": "JobContext"
+  },
+  "approval_when": {
+    "scopes": {
+      "item.screening": "ScreeningResult",
+      "job": "JobContext"
+    },
+    "refs": [
+      "item.screening.route",
+      "item.screening.tier",
+      "item.screening.score",
+      "item.screening.recommended_level",
+      "job.department_id"
+    ],
+    "tier_ref": "item.screening.tier",
+    "level_ref": "item.screening.recommended_level"
+  }
 }

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/policy/approval_policy.schema.json",
+  "title": "Approval Policy",
+  "description": "Ai duyệt, theo thứ tự nào, trong bao lâu (DD-01 mục 8). Gắn vào policy_slot của node human_approval cùng purpose.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_id",
+    "version",
+    "purpose",
+    "title",
+    "steps"
+  ],
+  "properties": {
+    "policy_id": {
+      "type": "string",
+      "pattern": "^ap_[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "purpose": {
+      "enum": [
+        "decision",
+        "content"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "if_no_step_applies": {
+      "enum": [
+        "approve",
+        "reject"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "decision"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "if_no_step_applies"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "content"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "minItems": 1
+          }
+        },
+        "not": {
+          "required": [
+            "if_no_step_applies"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "assignee": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "tenant_admin",
+                "workflow_editor",
+                "hr_manager",
+                "hiring_manager"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relation"
+          ],
+          "properties": {
+            "relation": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "users"
+          ],
+          "properties": {
+            "users": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^usr_[a-z0-9]+$"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "group"
+          ],
+          "properties": {
+            "group": {
+              "type": "string",
+              "pattern": "^grp_[a-z0-9_]+$"
+            }
+          }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "assignees",
+        "mode",
+        "ttl_hours",
+        "on_timeout"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "$ref": "../graph_ir/expression.schema.json"
+        },
+        "assignees": {
+          "$ref": "#/$defs/assignee"
+        },
+        "fallback": {
+          "$ref": "#/$defs/assignee"
+        },
+        "mode": {
+          "enum": [
+            "any",
+            "all",
+            "quorum"
+          ]
+        },
+        "min_approvals": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ttl_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 720
+        },
+        "on_timeout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "expire",
+                "escalate"
+              ]
+            },
+            "to": {
+              "$ref": "#/$defs/assignee"
+            },
+            "ttl_hours": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            }
+          },
+          "if": {
+            "properties": {
+              "action": {
+                "const": "escalate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "to",
+              "ttl_hours"
+            ]
+          }
+        },
+        "editable": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "const": "quorum"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "min_approvals"
+        ]
+      }
+    }
+  }
+}

@@ -16,9 +16,21 @@ from referencing.jsonschema import DRAFT202012
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS_DIR = REPO_ROOT / "contracts"
 
+# Schema dùng chung, nạp vào một registry để $ref chéo giữa các file resolve được
+_CORE_SCHEMAS = {
+    "graph": "graph_ir/graph.schema.json",
+    "expression": "graph_ir/expression.schema.json",
+    "patch": "graph_ir/graph_patch.schema.json",
+    "scoring_policy": "policy/scoring_policy.schema.json",
+    "tier_preset": "policy/tier_preset.schema.json",
+    "approval_policy": "policy/approval_policy.schema.json",
+    "approval_preset": "policy/approval_preset.schema.json",
+    "template": "agent_template.schema.json",
+}
+
 
 class ContractError(Exception):
-    """Contracts bị hỏng: lỗi của người viết pack, không phải lỗi của graph đang kiểm tra."""
+    """Contracts bị hỏng: lỗi của người viết pack, không phải lỗi của tài liệu đang kiểm tra."""
 
 
 @dataclass(frozen=True)
@@ -43,9 +55,28 @@ class Registry:
     post_process: set[str] = field(default_factory=set)
     runtime_models: set[str] = field(default_factory=set)
     sensitive_terms: list[str] = field(default_factory=list)
-    graph_validator: Draft202012Validator | None = None
-    rubric_validator: Draft202012Validator | None = None
-    template_validator: Draft202012Validator | None = None
+    # Khai báo của Domain Pack (DD-01)
+    routes: set[str] = field(default_factory=set)
+    system_routes: set[str] = field(default_factory=set)
+    relations: dict[str, str] = field(default_factory=dict)  # relation → trường của job chứa người được gán
+    approval_when: dict[str, Any] = field(default_factory=dict)  # ref được phép trong 'when' của approval policy
+    context_scopes: dict[str, str] = field(default_factory=dict)  # tên scope → tên kiểu
+    # Tài nguyên trong pack, khóa theo id (+ version)
+    scoring_policies: dict[tuple[str, int], dict[str, Any]] = field(default_factory=dict)
+    approval_policies: dict[tuple[str, int], dict[str, Any]] = field(default_factory=dict)
+    approval_presets: dict[str, dict[str, Any]] = field(default_factory=dict)
+    tier_presets: dict[str, dict[str, Any]] = field(default_factory=dict)
+    templates: dict[tuple[str, str], dict[str, Any]] = field(default_factory=dict)
+    # Validator JSON Schema
+    validators: dict[str, Draft202012Validator] = field(default_factory=dict)
+
+    @property
+    def graph_validator(self) -> Draft202012Validator:
+        return self.validators["graph"]
+
+    def latest_approval_policy(self, policy_id: str) -> dict[str, Any] | None:
+        versions = [v for (pid, v) in self.approval_policies if pid == policy_id]
+        return self.approval_policies[(policy_id, max(versions))] if versions else None
 
 
 def _read_json(path: Path) -> Any:
@@ -61,17 +92,23 @@ def _pack_dirs(contracts_dir: Path) -> list[Path]:
     return dirs
 
 
-def _build_graph_validator(contracts_dir: Path) -> Draft202012Validator:
-    schema_dir = contracts_dir / "core" / "graph_ir"
-    graph = _read_json(schema_dir / "graph.schema.json")
-    expression = _read_json(schema_dir / "expression.schema.json")
+def _build_validators(contracts_dir: Path) -> dict[str, Draft202012Validator]:
+    core = contracts_dir / "core"
+    docs = {name: _read_json(core / rel) for name, rel in _CORE_SCHEMAS.items()}
     refs = RefRegistry().with_resources(
-        [
-            (graph["$id"], Resource.from_contents(graph, default_specification=DRAFT202012)),
-            (expression["$id"], Resource.from_contents(expression, default_specification=DRAFT202012)),
-        ]
+        [(doc["$id"], Resource.from_contents(doc, default_specification=DRAFT202012)) for doc in docs.values() if "$id" in doc]
     )
-    return Draft202012Validator(graph, registry=refs)
+    validators = {name: Draft202012Validator(doc, registry=refs) for name, doc in docs.items()}
+    job_schema = contracts_dir / "domain_packs" / "hr" / "job_requisition.schema.json"
+    if job_schema.is_file():
+        validators["job"] = Draft202012Validator(_read_json(job_schema), registry=refs)
+    return validators
+
+
+def _load_dir(directory: Path) -> list[tuple[Path, Any]]:
+    if not directory.is_dir():
+        return []
+    return [(path, _read_json(path)) for path in sorted(directory.glob("*.json"))]
 
 
 def load_registry(contracts_dir: Path | None = None) -> Registry:
@@ -85,17 +122,22 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
         reg.packs.append(pack)
         reg.post_process.update(manifest.get("post_process", []))
         reg.runtime_models.update(manifest.get("llm_models", {}).get("runtime", []))
+        reg.routes.update(manifest.get("routes", []))
+        reg.system_routes.update(manifest.get("system_routes", []))
+        reg.relations.update(manifest.get("relations", {}))
+        if "approval_when" in manifest:
+            reg.approval_when = manifest["approval_when"]
+        for scope, type_name in manifest.get("context_scopes", {}).items():
+            if scope in reg.context_scopes:
+                raise ContractError(f"Phạm vi ref '{scope}' khai báo trùng (pack '{pack}')")
+            reg.context_scopes[scope] = type_name
 
-        types_dir = pack_dir / "types"
-        if types_dir.is_dir():
-            for path in sorted(types_dir.glob("*.json")):
-                name = path.stem
-                if name in reg.types:
-                    raise ContractError(
-                        f"Kiểu '{name}' khai báo trùng ở pack '{pack}' và '{reg.type_pack[name]}'"
-                    )
-                reg.types[name] = _read_json(path)
-                reg.type_pack[name] = pack
+        for path, doc in _load_dir(pack_dir / "types"):
+            name = path.stem
+            if name in reg.types:
+                raise ContractError(f"Kiểu '{name}' khai báo trùng ở pack '{pack}' và '{reg.type_pack[name]}'")
+            reg.types[name] = doc
+            reg.type_pack[name] = pack
 
         caps_file = pack_dir / "capabilities.json"
         if caps_file.is_file():
@@ -117,11 +159,20 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
                     connector_provider=c.get("connector_provider"),
                 )
 
-    policy_dir = contracts_dir / "core" / "policy"
-    reg.sensitive_terms = _read_json(policy_dir / "sensitive_terms.json")["terms"]
-    reg.graph_validator = _build_graph_validator(contracts_dir)
-    reg.rubric_validator = Draft202012Validator(_read_json(policy_dir / "rubric.schema.json"))
-    reg.template_validator = Draft202012Validator(_read_json(contracts_dir / "core" / "agent_template.schema.json"))
+        # Tài nguyên được lưu nguyên dạng; tính hợp lệ do validate_* kiểm tra (CI chạy trên từng file)
+        for _, doc in _load_dir(pack_dir / "scoring_policies"):
+            reg.scoring_policies[(doc.get("policy_id"), doc.get("version"))] = doc
+        for _, doc in _load_dir(pack_dir / "approval_policies"):
+            reg.approval_policies[(doc.get("policy_id"), doc.get("version"))] = doc
+        for _, doc in _load_dir(pack_dir / "approval_presets"):
+            reg.approval_presets[doc.get("preset_id")] = doc
+        for _, doc in _load_dir(pack_dir / "tier_presets"):
+            reg.tier_presets[doc.get("preset_id")] = doc
+        for _, doc in _load_dir(pack_dir / "templates"):
+            reg.templates[(doc.get("template_id"), doc.get("version"))] = doc
+
+    reg.sensitive_terms = _read_json(contracts_dir / "core" / "policy" / "sensitive_terms.json")["terms"]
+    reg.validators = _build_validators(contracts_dir)
     return reg
 
 

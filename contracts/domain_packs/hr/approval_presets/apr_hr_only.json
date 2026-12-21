@@ -1,0 +1,9 @@
+{
+  "preset_id": "apr_hr_only",
+  "title": "HR tự quyết",
+  "description": "Công ty nhỏ, HR làm hết: CV tốt đi thẳng tới soạn email, CV cần xem xét do recruiter quyết.",
+  "bindings": {
+    "shortlist_review": "ap_recruiter_decides",
+    "hr_approve_email": "ap_recruiter_sends"
+  }
+}

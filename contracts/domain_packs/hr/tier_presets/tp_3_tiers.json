@@ -1,0 +1,24 @@
+{
+  "preset_id": "tp_3_tiers",
+  "title": "3 nhóm: Mời / Xem xét / Loại",
+  "tiers": [
+    {
+      "id": "A",
+      "label": "Mời phỏng vấn",
+      "min_score": 80,
+      "route": "advance"
+    },
+    {
+      "id": "B",
+      "label": "Xem xét",
+      "min_score": 60,
+      "route": "review"
+    },
+    {
+      "id": "C",
+      "label": "Loại",
+      "min_score": 0,
+      "route": "reject"
+    }
+  ]
+}

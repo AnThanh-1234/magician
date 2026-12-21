@@ -1,19 +1,29 @@
-"""Static Validator cho Graph IR v1.5 và rubric sàng lọc (SAD mục 6.4, bước 5).
+"""Static Validator cho Graph IR v1.6, policy, mẫu agent, job và graph patch (SAD 6.4 bước 5, DD-01).
 
 Dùng chung cho CI (kiểm tra contracts/) và cho ai-compiler (vòng tự sửa).
 """
 
+from .bindings import validate_job
+from .patches import PatchResult, apply_patches, graph_hash
+from .policies import validate_approval_policy, validate_approval_preset, validate_scoring_policy, validate_tier_preset
 from .registry import ContractError, Registry, default_registry, load_registry
 from .templates import validate_template
-from .validate import Issue, validate_graph, validate_rubric
+from .validate import Issue, validate_graph
 
 __all__ = [
     "ContractError",
     "Issue",
+    "PatchResult",
     "Registry",
+    "apply_patches",
     "default_registry",
+    "graph_hash",
     "load_registry",
+    "validate_approval_policy",
+    "validate_approval_preset",
     "validate_graph",
-    "validate_rubric",
+    "validate_job",
+    "validate_scoring_policy",
     "validate_template",
+    "validate_tier_preset",
 ]

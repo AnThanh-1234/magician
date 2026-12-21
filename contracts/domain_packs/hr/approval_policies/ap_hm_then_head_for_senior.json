@@ -1,0 +1,70 @@
+{
+  "policy_id": "ap_hm_then_head_for_senior",
+  "version": 1,
+  "purpose": "decision",
+  "title": "HM chọn, trưởng phòng duyệt thêm vị trí senior (P4)",
+  "description": "Như P2; nếu ứng viên hợp cấp senior thì trưởng phòng duyệt thêm một bước.",
+  "steps": [
+    {
+      "id": "hm_pick",
+      "title": "Hiring Manager chọn ứng viên",
+      "when": {
+        "operator": "in",
+        "left": {
+          "ref": "item.screening.route",
+          "type": "string"
+        },
+        "right": {
+          "value": [
+            "advance",
+            "review",
+            "manual_review"
+          ],
+          "type": "array"
+        }
+      },
+      "assignees": {
+        "relation": "job.hiring_manager"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "escalate",
+        "to": {
+          "role": "hr_manager"
+        },
+        "ttl_hours": 24
+      }
+    },
+    {
+      "id": "head_confirm",
+      "title": "Trưởng phòng xác nhận ứng viên senior",
+      "when": {
+        "operator": "equals",
+        "left": {
+          "ref": "item.screening.recommended_level",
+          "type": "string"
+        },
+        "right": {
+          "value": "senior",
+          "type": "string"
+        }
+      },
+      "assignees": {
+        "relation": "department.head"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "expire"
+      }
+    }
+  ],
+  "if_no_step_applies": "approve"
+}

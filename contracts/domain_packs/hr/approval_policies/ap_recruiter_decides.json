@@ -1,0 +1,39 @@
+{
+  "policy_id": "ap_recruiter_decides",
+  "version": 1,
+  "purpose": "decision",
+  "title": "HR tự quyết (P1)",
+  "description": "CV route advance đi tiếp không cần ai chọn; CV cần xem xét do recruiter của job quyết.",
+  "steps": [
+    {
+      "id": "recruiter_pick",
+      "title": "Recruiter xem xét ứng viên",
+      "when": {
+        "operator": "in",
+        "left": {
+          "ref": "item.screening.route",
+          "type": "string"
+        },
+        "right": {
+          "value": [
+            "review",
+            "manual_review"
+          ],
+          "type": "array"
+        }
+      },
+      "assignees": {
+        "relation": "job.recruiters"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "expire"
+      }
+    }
+  ],
+  "if_no_step_applies": "approve"
+}

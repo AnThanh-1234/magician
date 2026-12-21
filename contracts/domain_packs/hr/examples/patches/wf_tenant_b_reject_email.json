@@ -1,0 +1,90 @@
+{
+  "workflow_id": "wf_tenant_b_screening",
+  "base": {
+    "template_id": "tpl_hr_screening_invite",
+    "version": "2.0.0"
+  },
+  "patches": [
+    {
+      "op": "insert_between",
+      "from": "route_candidate",
+      "when": "case:reject",
+      "to": "log_rejected",
+      "nodes": [
+        {
+          "id": "x_draft_reject_email",
+          "type": "llm_task",
+          "prompt_template": "reject_email_template_v1",
+          "input_mapping": {
+            "job_title": {
+              "ref": "job.title",
+              "type": "string"
+            },
+            "company_name": {
+              "ref": "vars.company_name",
+              "type": "string"
+            }
+          },
+          "output_schema": "EmailTemplate",
+          "model_policy": {
+            "model_id": "claude-haiku-5-5",
+            "effort": "low"
+          },
+          "timeout_ms": 20000,
+          "retry_policy": {
+            "max_attempts": 3,
+            "backoff": "exponential",
+            "retry_on": [
+              "TIMEOUT",
+              "RATE_LIMIT"
+            ]
+          },
+          "on_error": "continue"
+        },
+        {
+          "id": "x_approve_reject_email",
+          "type": "human_approval",
+          "purpose": "content",
+          "approval_mode": "batch",
+          "policy_slot": "x_approve_reject_email",
+          "approval_scope": "email.send",
+          "artifact_source": {
+            "ref": "nodes.x_draft_reject_email.output",
+            "type": "object"
+          },
+          "editable": true
+        },
+        {
+          "id": "x_send_reject_email",
+          "type": "tool_call",
+          "capability": "email.send",
+          "capability_version": "1.0",
+          "logical_operation_id": "op_send_reject_v1",
+          "requires_approval": "x_approve_reject_email",
+          "input_mapping": {
+            "email": {
+              "ref": "nodes.x_approve_reject_email.output.approved_artifact",
+              "type": "object"
+            }
+          },
+          "timeout_ms": 15000,
+          "retry_policy": {
+            "max_attempts": 3,
+            "backoff": "exponential",
+            "retry_on": [
+              "TIMEOUT",
+              "5XX"
+            ]
+          },
+          "on_error": "continue"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "node": "screen_each_cv",
+      "field": "max_concurrency",
+      "value": 10
+    }
+  ]
+}

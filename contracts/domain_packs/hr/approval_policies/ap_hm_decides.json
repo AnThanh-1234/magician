@@ -1,0 +1,44 @@
+{
+  "policy_id": "ap_hm_decides",
+  "version": 1,
+  "purpose": "decision",
+  "title": "HM chọn ứng viên (P2, P3)",
+  "description": "Hiring Manager của job quyết định mời; quá 48 giờ chuyển HR Manager.",
+  "steps": [
+    {
+      "id": "hm_pick",
+      "title": "Hiring Manager chọn ứng viên",
+      "when": {
+        "operator": "in",
+        "left": {
+          "ref": "item.screening.route",
+          "type": "string"
+        },
+        "right": {
+          "value": [
+            "advance",
+            "review",
+            "manual_review"
+          ],
+          "type": "array"
+        }
+      },
+      "assignees": {
+        "relation": "job.hiring_manager"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "escalate",
+        "to": {
+          "role": "hr_manager"
+        },
+        "ttl_hours": 24
+      }
+    }
+  ],
+  "if_no_step_applies": "approve"
+}

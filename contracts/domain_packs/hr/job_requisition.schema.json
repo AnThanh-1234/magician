@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/domain_packs/hr/job_requisition.schema.json",
+  "title": "Job Requisition",
+  "description": "Vị trí tuyển dụng: đơn vị tùy biến (DD-01 mục 5). Gắn mẫu agent, scoring policy và approval policy cho từng policy_slot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "title",
+    "department_id",
+    "workflow",
+    "scoring_policy",
+    "open_levels",
+    "status"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "pattern": "^job_[a-z0-9_]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "department_id": {
+      "type": "string",
+      "pattern": "^dep_[a-z0-9_]+$"
+    },
+    "hiring_manager_id": {
+      "type": "string",
+      "pattern": "^usr_[a-z0-9]+$"
+    },
+    "recruiter_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^usr_[a-z0-9]+$"
+      }
+    },
+    "department_head_id": {
+      "type": "string",
+      "pattern": "^usr_[a-z0-9]+$",
+      "description": "Lấy từ DEPARTMENTS; ghi ở đây cho ví dụ và validator."
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template_id",
+        "version"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^tpl_[a-z0-9_]+$"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "scoring_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "approval_preset": {
+      "type": "string",
+      "pattern": "^apr_[a-z0-9_]+$"
+    },
+    "approval_policies": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "open_levels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "headcount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "OPEN",
+        "ON_HOLD",
+        "CLOSED"
+      ]
+    }
+  }
+}

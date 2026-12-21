@@ -1,0 +1,9 @@
+{
+  "preset_id": "apr_hm_decides",
+  "title": "HM chọn, HR gửi",
+  "description": "Hiring Manager của vị trí chọn ứng viên; recruiter duyệt và gửi email. Mặc định.",
+  "bindings": {
+    "shortlist_review": "ap_hm_decides",
+    "hr_approve_email": "ap_recruiter_sends"
+  }
+}

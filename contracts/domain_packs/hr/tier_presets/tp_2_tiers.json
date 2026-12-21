@@ -1,0 +1,18 @@
+{
+  "preset_id": "tp_2_tiers",
+  "title": "2 nhóm: Đạt / Không đạt",
+  "tiers": [
+    {
+      "id": "PASS",
+      "label": "Đạt",
+      "min_score": 60,
+      "route": "advance"
+    },
+    {
+      "id": "FAIL",
+      "label": "Không đạt",
+      "min_score": 0,
+      "route": "reject"
+    }
+  ]
+}

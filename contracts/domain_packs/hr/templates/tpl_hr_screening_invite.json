@@ -1,9 +1,9 @@
 {
   "template_id": "tpl_hr_screening_invite",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "pack": "hr",
   "title": "Sàng lọc CV & mời phỏng vấn",
-  "summary": "Đọc CV (đã che thông tin cá nhân), đánh giá theo tiêu chí của bạn kèm bằng chứng, soạn email mời phỏng vấn cho ứng viên đạt, gửi sau khi bạn duyệt.",
+  "summary": "Đọc CV (đã che thông tin cá nhân), chấm theo tiêu chí của từng vị trí kèm bằng chứng, chia nhóm ứng viên, chuyển đúng người quyết định, soạn và gửi email mời sau khi được duyệt.",
   "estimated_setup_minutes": 10,
   "parameters": [
     {
@@ -34,36 +34,35 @@
       "setting": "invite_email_guidance"
     },
     {
-      "id": "rubric",
-      "kind": "rubric",
+      "id": "approval_preset",
+      "kind": "policy_preset",
+      "preset_type": "approval",
       "step": "agent_setup",
       "required": true,
-      "question": "Bạn lọc CV theo những tiêu chí nào? Tiêu chí nào là bắt buộc, tiêu chí nào chỉ là điểm cộng?",
-      "help": "Hệ thống sẽ đề xuất trọng số (tổng 100) để bạn chỉnh. Không dùng tuổi, giới tính, quê quán, tình trạng hôn nhân, ảnh làm tiêu chí.",
-      "schema": {
-        "type": "string",
-        "pattern": "^rb_[a-z0-9_]+$"
-      },
-      "default": "rb_backend_developer",
-      "target": {
-        "pointer": "/inputs_schema/properties/rubric_id/default"
-      }
+      "question": "Ai quyết định mời ứng viên, và ai duyệt email trước khi gửi?",
+      "help": "Có thể trả lời tự do, ví dụ 'trưởng nhóm chọn CV, HR gửi mail'. Từng vị trí tuyển dụng có thể đổi lại sau.",
+      "options": [
+        "apr_hm_decides",
+        "apr_hr_only",
+        "apr_hm_reviews_email",
+        "apr_senior_extra_step"
+      ],
+      "default": "apr_hm_decides"
     },
     {
-      "id": "min_score",
-      "kind": "graph_value",
+      "id": "tier_preset",
+      "kind": "policy_preset",
+      "preset_type": "tier",
       "step": "agent_setup",
       "required": true,
-      "question": "Ứng viên đạt bao nhiêu điểm (trên thang 100) thì được soạn email mời phỏng vấn?",
-      "schema": {
-        "type": "number",
-        "minimum": 0,
-        "maximum": 100
-      },
-      "default": 70,
-      "target": {
-        "pointer": "/inputs_schema/properties/min_score/default"
-      }
+      "question": "Sau khi chấm, bạn muốn chia ứng viên thành mấy nhóm?",
+      "help": "Dùng làm mặc định khi tạo vị trí tuyển dụng mới; ngưỡng điểm và tên nhóm chỉnh được theo từng vị trí.",
+      "options": [
+        "tp_4_tiers",
+        "tp_3_tiers",
+        "tp_2_tiers"
+      ],
+      "default": "tp_4_tiers"
     },
     {
       "id": "approval_mode",
@@ -84,48 +83,6 @@
       }
     },
     {
-      "id": "approver_roles",
-      "kind": "graph_value",
-      "step": "agent_setup",
-      "required": true,
-      "question": "Ai được quyền duyệt email trước khi gửi cho ứng viên?",
-      "schema": {
-        "type": "array",
-        "minItems": 1,
-        "uniqueItems": true,
-        "items": {
-          "enum": [
-            "hr_manager",
-            "tenant_admin"
-          ]
-        }
-      },
-      "default": [
-        "hr_manager"
-      ],
-      "target": {
-        "node": "hr_approve_email",
-        "pointer": "/approver_policy/roles"
-      }
-    },
-    {
-      "id": "approval_ttl_hours",
-      "kind": "graph_value",
-      "step": "agent_setup",
-      "required": true,
-      "question": "Nếu chưa ai duyệt, sau bao nhiêu giờ thì email nháp hết hạn?",
-      "schema": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 720
-      },
-      "default": 48,
-      "target": {
-        "node": "hr_approve_email",
-        "pointer": "/approval_expiry_policy/ttl_hours"
-      }
-    },
-    {
       "id": "mailbox",
       "kind": "connector",
       "step": "connect",
@@ -138,31 +95,39 @@
       ]
     }
   ],
+  "customization": {
+    "removable_nodes": [
+      "log_reviewer_rejected"
+    ],
+    "editable_fields": {
+      "screen_each_cv": [
+        "max_concurrency"
+      ],
+      "parse_cv": [
+        "timeout_ms"
+      ],
+      "score_cv": [
+        "timeout_ms"
+      ],
+      "draft_email": [
+        "timeout_ms"
+      ]
+    }
+  },
   "graph": {
-    "schema_version": "1.5",
+    "schema_version": "1.6",
     "workflow_id": "wf_hr_screening_invite",
     "workflow_version": 1,
     "inputs_schema": {
       "type": "object",
       "properties": {
-        "job_title": {
+        "job_id": {
           "type": "string",
           "minLength": 1
-        },
-        "rubric_id": {
-          "type": "string",
-          "default": "rb_backend_developer"
-        },
-        "min_score": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100,
-          "default": 70
         }
       },
       "required": [
-        "job_title",
-        "rubric_id"
+        "job_id"
       ],
       "additionalProperties": false
     },
@@ -218,8 +183,11 @@
         "body": [
           "parse_cv",
           "score_cv",
-          "check_score",
+          "route_candidate",
+          "shortlist_review",
+          "mark_talent_pool",
           "log_rejected",
+          "log_reviewer_rejected",
           "draft_email",
           "hr_approve_email",
           "send_email"
@@ -256,19 +224,23 @@
       {
         "id": "score_cv",
         "type": "llm_task",
-        "prompt_template": "cv_screening_v1",
+        "prompt_template": "cv_screening_v2",
         "input_mapping": {
           "profile": {
             "ref": "nodes.parse_cv.output",
             "type": "object"
           },
-          "rubric_id": {
-            "ref": "inputs.rubric_id",
-            "type": "string"
+          "scoring_policy": {
+            "ref": "job.scoring_policy",
+            "type": "object"
+          },
+          "open_levels": {
+            "ref": "job.open_levels",
+            "type": "array"
           }
         },
         "output_schema": "ScreeningResult",
-        "post_process": "rubric_weighted_sum",
+        "post_process": "scoring_policy_evaluate",
         "model_policy": {
           "model_id": "claude-haiku-5-5",
           "effort": "medium"
@@ -285,19 +257,60 @@
         "on_error": "continue"
       },
       {
-        "id": "check_score",
-        "type": "condition",
-        "expression": {
-          "operator": "greater_than_or_equal",
-          "left": {
-            "ref": "nodes.score_cv.output.score",
-            "type": "number"
-          },
-          "right": {
-            "ref": "inputs.min_score",
-            "type": "number"
+        "id": "route_candidate",
+        "type": "switch",
+        "on": {
+          "ref": "nodes.score_cv.output.route",
+          "type": "string"
+        }
+      },
+      {
+        "id": "shortlist_review",
+        "type": "human_approval",
+        "purpose": "decision",
+        "approval_mode": "batch",
+        "policy_slot": "shortlist_review",
+        "subject": {
+          "ref": "nodes.score_cv.output",
+          "type": "object"
+        },
+        "render_context": {
+          "candidate_id": {
+            "ref": "item.cv.candidate_id",
+            "type": "string"
           }
         }
+      },
+      {
+        "id": "mark_talent_pool",
+        "type": "tool_call",
+        "capability": "candidate.update_status",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_mark_talent_pool_v1",
+        "input_mapping": {
+          "candidate_id": {
+            "ref": "item.cv.candidate_id",
+            "type": "string"
+          },
+          "status": {
+            "value": "talent_pool",
+            "type": "string"
+          },
+          "reason_code": {
+            "ref": "nodes.score_cv.output.reason_code",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "continue"
       },
       {
         "id": "log_rejected",
@@ -331,12 +344,39 @@
         "on_error": "continue"
       },
       {
+        "id": "log_reviewer_rejected",
+        "type": "tool_call",
+        "capability": "candidate.update_status",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_mark_rejected_by_reviewer_v1",
+        "input_mapping": {
+          "candidate_id": {
+            "ref": "item.cv.candidate_id",
+            "type": "string"
+          },
+          "status": {
+            "value": "rejected_by_reviewer",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "continue"
+      },
+      {
         "id": "draft_email",
         "type": "llm_task",
         "prompt_template": "invite_email_template_v2",
         "input_mapping": {
           "job_title": {
-            "ref": "inputs.job_title",
+            "ref": "job.title",
             "type": "string"
           },
           "company_name": {
@@ -371,7 +411,9 @@
       {
         "id": "hr_approve_email",
         "type": "human_approval",
+        "purpose": "content",
         "approval_mode": "batch",
+        "policy_slot": "hr_approve_email",
         "approval_scope": "email.send",
         "artifact_source": {
           "ref": "nodes.draft_email.output",
@@ -383,16 +425,7 @@
             "type": "string"
           }
         },
-        "editable": true,
-        "approver_policy": {
-          "roles": [
-            "hr_manager"
-          ]
-        },
-        "approval_expiry_policy": {
-          "ttl_hours": 48,
-          "on_expiry": "TIMED_OUT"
-        }
+        "editable": true
       },
       {
         "id": "send_email",
@@ -430,17 +463,47 @@
       },
       {
         "from": "score_cv",
-        "to": "check_score"
+        "to": "route_candidate"
       },
       {
-        "from": "check_score",
-        "to": "draft_email",
-        "when": "true"
+        "from": "route_candidate",
+        "to": "shortlist_review",
+        "when": "case:advance"
       },
       {
-        "from": "check_score",
+        "from": "route_candidate",
+        "to": "shortlist_review",
+        "when": "case:review"
+      },
+      {
+        "from": "route_candidate",
+        "to": "shortlist_review",
+        "when": "case:manual_review"
+      },
+      {
+        "from": "route_candidate",
+        "to": "mark_talent_pool",
+        "when": "case:hold"
+      },
+      {
+        "from": "route_candidate",
         "to": "log_rejected",
-        "when": "false"
+        "when": "case:reject"
+      },
+      {
+        "from": "shortlist_review",
+        "to": "draft_email",
+        "when": "approved"
+      },
+      {
+        "from": "shortlist_review",
+        "to": "log_reviewer_rejected",
+        "when": "rejected"
+      },
+      {
+        "from": "shortlist_review",
+        "to": "mark_talent_pool",
+        "when": "timed_out"
       },
       {
         "from": "draft_email",

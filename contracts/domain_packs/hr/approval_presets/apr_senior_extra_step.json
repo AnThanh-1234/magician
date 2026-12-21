@@ -1,0 +1,9 @@
+{
+  "preset_id": "apr_senior_extra_step",
+  "title": "Thêm trưởng phòng cho vị trí senior",
+  "description": "Như 'HM chọn, HR gửi'; ứng viên hợp cấp senior cần trưởng phòng xác nhận thêm.",
+  "bindings": {
+    "shortlist_review": "ap_hm_then_head_for_senior",
+    "hr_approve_email": "ap_recruiter_sends"
+  }
+}

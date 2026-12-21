@@ -1,0 +1,9 @@
+{
+  "preset_id": "apr_hm_reviews_email",
+  "title": "HM chọn và duyệt email",
+  "description": "Hiring Manager chọn ứng viên và duyệt bản cuối của email sau recruiter.",
+  "bindings": {
+    "shortlist_review": "ap_hm_decides",
+    "hr_approve_email": "ap_recruiter_then_hm"
+  }
+}

@@ -57,15 +57,16 @@ def test_graph_errors_are_reported(tpl, registry):
 
 
 def test_default_must_match_graph(tpl, registry):
-    _param(tpl, "min_score")["default"] = 80
-    assert "T02" in _rules(tpl, registry)
+    _param(tpl, "approval_mode")["default"] = "single"
+    assert _rules(tpl, registry) == {"T02"}
 
 
 def test_default_must_match_schema(tpl, registry):
-    # 'workflow_editor' hợp lệ với graph schema nhưng không nằm trong lựa chọn của câu hỏi này
-    _param(tpl, "approver_roles")["default"] = ["workflow_editor"]
+    # 'single' hợp lệ với graph schema nhưng không nằm trong lựa chọn của câu hỏi này
+    _param(tpl, "approval_mode")["schema"] = {"enum": ["batch"]}
+    _param(tpl, "approval_mode")["default"] = "single"
     node = next(n for n in tpl["graph"]["nodes"] if n["id"] == "hr_approve_email")
-    node["approver_policy"]["roles"] = ["workflow_editor"]
+    node["approval_mode"] = "single"
     assert _rules(tpl, registry) == {"T02"}
 
 
@@ -79,15 +80,47 @@ def test_target_node_must_exist(tpl, registry):
     assert "T02" in _rules(tpl, registry)
 
 
-def test_rubric_default_must_exist_in_pack(tpl, registry):
-    _param(tpl, "rubric")["default"] = "rb_unknown"
-    tpl["graph"]["inputs_schema"]["properties"]["rubric_id"]["default"] = "rb_unknown"
-    assert "T02" in _rules(tpl, registry)
-
-
 def test_duplicate_parameter_id(tpl, registry):
-    tpl["parameters"].append(copy.deepcopy(_param(tpl, "min_score")))
+    tpl["parameters"].append(copy.deepcopy(_param(tpl, "approval_mode")))
     assert "T02" in _rules(tpl, registry)
+
+
+def test_preset_option_must_exist(tpl, registry):
+    _param(tpl, "approval_preset")["options"].append("apr_ceo_decides")
+    assert _rules(tpl, registry) == {"T02"}
+
+
+def test_preset_default_must_be_an_option(tpl, registry):
+    _param(tpl, "tier_preset")["default"] = "tp_5_tiers"
+    assert _rules(tpl, registry) == {"T02"}
+
+
+def test_approval_preset_must_cover_every_slot(tpl, registry):
+    """Thêm một điểm duyệt vào graph mà preset không gắn policy cho nó."""
+    node = next(n for n in tpl["graph"]["nodes"] if n["id"] == "shortlist_review")
+    node["policy_slot"] = "hm_shortlist"
+    assert _rules(tpl, registry) == {"T03"}
+
+
+def test_graph_with_approvals_needs_approval_question(tpl, registry):
+    tpl["parameters"] = [p for p in tpl["parameters"] if p["id"] != "approval_preset"]
+    assert _rules(tpl, registry) == {"T03"}
+
+
+@pytest.mark.parametrize(
+    "custom",
+    [
+        {"removable_nodes": ["notify_ceo"]},
+        {"removable_nodes": ["mark_talent_pool"]},  # 2 cạnh vào (hold, timed_out)
+        {"removable_nodes": ["parse_cv"]},  # entry của foreach
+        {"editable_fields": {"score_cv": ["prompt_template_v9"]}},
+        {"editable_fields": {"score_cv": ["type"]}},
+    ],
+    ids=["unknown_node", "multi_in_edges", "foreach_entry", "unknown_field", "locked_field"],
+)
+def test_customization_checked(tpl, registry, custom):
+    tpl["customization"] = custom
+    assert _rules(tpl, registry) == {"T02"}
 
 
 def test_tenant_variable_needs_a_question(tpl, registry):

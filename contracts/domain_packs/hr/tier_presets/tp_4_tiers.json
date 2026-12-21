@@ -1,0 +1,30 @@
+{
+  "preset_id": "tp_4_tiers",
+  "title": "4 nhóm: Mời ngay / HM xem / Talent pool / Loại",
+  "tiers": [
+    {
+      "id": "A",
+      "label": "Mời phỏng vấn ngay",
+      "min_score": 80,
+      "route": "advance"
+    },
+    {
+      "id": "B",
+      "label": "HM xem xét",
+      "min_score": 65,
+      "route": "review"
+    },
+    {
+      "id": "C",
+      "label": "Lưu talent pool",
+      "min_score": 50,
+      "route": "hold"
+    },
+    {
+      "id": "D",
+      "label": "Không phù hợp",
+      "min_score": 0,
+      "route": "reject"
+    }
+  ]
+}

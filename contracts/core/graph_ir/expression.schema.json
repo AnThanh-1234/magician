@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.local/core/graph_ir/expression.schema.json",
-  "title": "Expression AST v1.5",
+  "title": "Expression AST v1.6",
   "description": "Biểu thức điều kiện dạng AST, allowlist 13 toán tử, không dùng eval() (SAD 6.3).",
   "$defs": {
     "operand": {

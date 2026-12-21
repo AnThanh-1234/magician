@@ -1,27 +1,17 @@
 {
-  "schema_version": "1.5",
+  "schema_version": "1.6",
   "workflow_id": "wf_hr_screening",
-  "workflow_version": 5,
+  "workflow_version": 6,
   "inputs_schema": {
     "type": "object",
     "properties": {
-      "job_title": {
+      "job_id": {
         "type": "string",
         "minLength": 1
-      },
-      "rubric_id": {
-        "type": "string"
-      },
-      "min_score": {
-        "type": "number",
-        "minimum": 0,
-        "maximum": 100,
-        "default": 70
       }
     },
     "required": [
-      "job_title",
-      "rubric_id"
+      "job_id"
     ],
     "additionalProperties": false
   },
@@ -72,8 +62,11 @@
       "body": [
         "parse_cv",
         "score_cv",
-        "check_score",
+        "route_candidate",
+        "shortlist_review",
+        "mark_talent_pool",
         "log_rejected",
+        "log_reviewer_rejected",
         "draft_email",
         "hr_approve_email",
         "send_email"
@@ -110,19 +103,23 @@
     {
       "id": "score_cv",
       "type": "llm_task",
-      "prompt_template": "cv_screening_v1",
+      "prompt_template": "cv_screening_v2",
       "input_mapping": {
         "profile": {
           "ref": "nodes.parse_cv.output",
           "type": "object"
         },
-        "rubric_id": {
-          "ref": "inputs.rubric_id",
-          "type": "string"
+        "scoring_policy": {
+          "ref": "job.scoring_policy",
+          "type": "object"
+        },
+        "open_levels": {
+          "ref": "job.open_levels",
+          "type": "array"
         }
       },
       "output_schema": "ScreeningResult",
-      "post_process": "rubric_weighted_sum",
+      "post_process": "scoring_policy_evaluate",
       "model_policy": {
         "model_id": "claude-haiku-5-5",
         "effort": "medium"
@@ -139,19 +136,60 @@
       "on_error": "continue"
     },
     {
-      "id": "check_score",
-      "type": "condition",
-      "expression": {
-        "operator": "greater_than_or_equal",
-        "left": {
-          "ref": "nodes.score_cv.output.score",
-          "type": "number"
-        },
-        "right": {
-          "ref": "inputs.min_score",
-          "type": "number"
+      "id": "route_candidate",
+      "type": "switch",
+      "on": {
+        "ref": "nodes.score_cv.output.route",
+        "type": "string"
+      }
+    },
+    {
+      "id": "shortlist_review",
+      "type": "human_approval",
+      "purpose": "decision",
+      "approval_mode": "batch",
+      "policy_slot": "shortlist_review",
+      "subject": {
+        "ref": "nodes.score_cv.output",
+        "type": "object"
+      },
+      "render_context": {
+        "candidate_id": {
+          "ref": "item.cv.candidate_id",
+          "type": "string"
         }
       }
+    },
+    {
+      "id": "mark_talent_pool",
+      "type": "tool_call",
+      "capability": "candidate.update_status",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_mark_talent_pool_v1",
+      "input_mapping": {
+        "candidate_id": {
+          "ref": "item.cv.candidate_id",
+          "type": "string"
+        },
+        "status": {
+          "value": "talent_pool",
+          "type": "string"
+        },
+        "reason_code": {
+          "ref": "nodes.score_cv.output.reason_code",
+          "type": "string"
+        }
+      },
+      "timeout_ms": 10000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "5XX"
+        ]
+      },
+      "on_error": "continue"
     },
     {
       "id": "log_rejected",
@@ -185,12 +223,39 @@
       "on_error": "continue"
     },
     {
+      "id": "log_reviewer_rejected",
+      "type": "tool_call",
+      "capability": "candidate.update_status",
+      "capability_version": "1.0",
+      "logical_operation_id": "op_mark_rejected_by_reviewer_v1",
+      "input_mapping": {
+        "candidate_id": {
+          "ref": "item.cv.candidate_id",
+          "type": "string"
+        },
+        "status": {
+          "value": "rejected_by_reviewer",
+          "type": "string"
+        }
+      },
+      "timeout_ms": 10000,
+      "retry_policy": {
+        "max_attempts": 3,
+        "backoff": "exponential",
+        "retry_on": [
+          "TIMEOUT",
+          "5XX"
+        ]
+      },
+      "on_error": "continue"
+    },
+    {
       "id": "draft_email",
       "type": "llm_task",
       "prompt_template": "invite_email_template_v2",
       "input_mapping": {
         "job_title": {
-          "ref": "inputs.job_title",
+          "ref": "job.title",
           "type": "string"
         },
         "company_name": {
@@ -221,7 +286,9 @@
     {
       "id": "hr_approve_email",
       "type": "human_approval",
+      "purpose": "content",
       "approval_mode": "batch",
+      "policy_slot": "hr_approve_email",
       "approval_scope": "calendar.book",
       "artifact_source": {
         "ref": "nodes.draft_email.output",
@@ -233,16 +300,7 @@
           "type": "string"
         }
       },
-      "editable": true,
-      "approver_policy": {
-        "roles": [
-          "hr_manager"
-        ]
-      },
-      "approval_expiry_policy": {
-        "ttl_hours": 48,
-        "on_expiry": "TIMED_OUT"
-      }
+      "editable": true
     },
     {
       "id": "send_email",
@@ -280,17 +338,47 @@
     },
     {
       "from": "score_cv",
-      "to": "check_score"
+      "to": "route_candidate"
     },
     {
-      "from": "check_score",
-      "to": "draft_email",
-      "when": "true"
+      "from": "route_candidate",
+      "to": "shortlist_review",
+      "when": "case:advance"
     },
     {
-      "from": "check_score",
+      "from": "route_candidate",
+      "to": "shortlist_review",
+      "when": "case:review"
+    },
+    {
+      "from": "route_candidate",
+      "to": "shortlist_review",
+      "when": "case:manual_review"
+    },
+    {
+      "from": "route_candidate",
+      "to": "mark_talent_pool",
+      "when": "case:hold"
+    },
+    {
+      "from": "route_candidate",
       "to": "log_rejected",
-      "when": "false"
+      "when": "case:reject"
+    },
+    {
+      "from": "shortlist_review",
+      "to": "draft_email",
+      "when": "approved"
+    },
+    {
+      "from": "shortlist_review",
+      "to": "log_reviewer_rejected",
+      "when": "rejected"
+    },
+    {
+      "from": "shortlist_review",
+      "to": "mark_talent_pool",
+      "when": "timed_out"
     },
     {
       "from": "draft_email",

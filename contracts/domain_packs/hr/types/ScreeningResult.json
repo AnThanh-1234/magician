@@ -1,27 +1,118 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ScreeningResult",
-  "description": "LLM đánh giá từng tiêu chí kèm bằng chứng trích từ CV. 'score' do post_process rubric_weighted_sum tính lại, không lấy từ LLM.",
+  "description": "LLM chỉ điền criteria (mức + bằng chứng). Mọi trường còn lại do post_process scoring_policy_evaluate tính tất định theo Scoring Policy của job (DD-01 mục 6.4–6.5).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["rubric_id", "criteria", "score", "reason_code", "highlights"],
+  "required": [
+    "scoring_policy",
+    "criteria",
+    "group_scores",
+    "score",
+    "tier",
+    "route",
+    "recommended_level",
+    "level_fit",
+    "knockout_failed",
+    "reason_code",
+    "highlights"
+  ],
   "properties": {
-    "rubric_id": { "type": "string" },
+    "scoring_policy": {
+      "$ref": "types/PolicyRef.json"
+    },
     "criteria": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["criterion_id", "met", "evidence_quote"],
+        "required": [
+          "criterion_id",
+          "level",
+          "evidence_quote",
+          "insufficient_evidence",
+          "evidence_rejected"
+        ],
         "properties": {
-          "criterion_id": { "type": "string" },
-          "met": { "type": "boolean" },
-          "evidence_quote": { "type": "string", "description": "Đoạn trích nguyên văn từ CV; rỗng nếu không có bằng chứng." }
+          "criterion_id": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "evidence_quote": {
+            "type": "string",
+            "description": "Trích nguyên văn từ redacted_text; bắt buộc khi level > 0."
+          },
+          "insufficient_evidence": {
+            "type": "boolean"
+          },
+          "evidence_rejected": {
+            "type": "boolean",
+            "description": "true nếu trích dẫn không có trong CV, level bị hạ về 0."
+          }
         }
       }
     },
-    "score": { "type": "number", "minimum": 0, "maximum": 100 },
-    "reason_code": { "enum": ["meets_threshold", "below_threshold", "missing_must_have", "needs_manual_review"], "type": "string" },
-    "highlights": { "type": "array", "maxItems": 5, "items": { "type": "string" } }
+    "group_scores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tier": {
+      "type": "string",
+      "description": "Id tier trong Scoring Policy; rỗng khi route = manual_review."
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "advance",
+        "review",
+        "hold",
+        "reject",
+        "manual_review"
+      ]
+    },
+    "recommended_level": {
+      "type": "string",
+      "description": "Id cấp bậc phù hợp cao nhất đang mở; rỗng nếu không có."
+    },
+    "level_fit": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "knockout_failed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "manual_review_llm_error",
+        "manual_review_missing_evidence",
+        "knockout_failed",
+        "level_mismatch",
+        "tier_by_score"
+      ]
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }

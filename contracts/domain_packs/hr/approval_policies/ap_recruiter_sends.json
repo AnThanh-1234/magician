@@ -1,0 +1,25 @@
+{
+  "policy_id": "ap_recruiter_sends",
+  "version": 1,
+  "purpose": "content",
+  "title": "Recruiter duyệt và gửi (P1, P2, P4)",
+  "description": "Recruiter của job duyệt nội dung, được sửa trước khi gửi.",
+  "steps": [
+    {
+      "id": "recruiter_send",
+      "title": "Recruiter duyệt nội dung email",
+      "assignees": {
+        "relation": "job.recruiters"
+      },
+      "fallback": {
+        "role": "hr_manager"
+      },
+      "mode": "any",
+      "ttl_hours": 48,
+      "on_timeout": {
+        "action": "expire"
+      },
+      "editable": true
+    }
+  ]
+}
