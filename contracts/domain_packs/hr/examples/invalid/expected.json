@@ -74,5 +74,9 @@
   "v11_sensitive_ref.json": {
     "rule": "V11",
     "description": "Điều kiện rẽ nhánh dựa trên năm sinh"
+  },
+  "v08_unpinned_model.json": {
+    "rule": "V08",
+    "description": "score_cv dùng model không nằm trong danh sách runtime đã chốt (ADR-008), ở đây là model của Compiler"
   }
 }

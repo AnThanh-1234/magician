@@ -8,7 +8,7 @@
 | V05 | Nhánh: condition có đúng true/false; human_approval chỉ có nhánh approved |
 | V06 | `ref` resolve được trong phạm vi hợp lệ, từ node đã chạy trước |
 | V07 | Kiểu dữ liệu khớp ở mức field (kể cả input của capability) |
-| V08 | Capability / kiểu / post_process tồn tại trong registry |
+| V08 | Capability / kiểu / post_process / model runtime tồn tại trong registry |
 | V09 | Thao tác external phải qua human_approval và chỉ dùng bản đã duyệt |
 | V10 | Node thực thi có timeout_ms, retry_policy, on_error |
 | V11 | Không dùng thuộc tính nhạy cảm làm tiêu chí |
@@ -321,6 +321,10 @@ def _v08_registry(g: _Graph, reg: Registry) -> list[Issue]:
                 issues.append(Issue("V08", f"kiểu '{node['output_schema']}' không có trong registry", nid, g.path(nid, "output_schema")))
             if "post_process" in node and node["post_process"] not in reg.post_process:
                 issues.append(Issue("V08", f"post_process '{node['post_process']}' chưa được đăng ký", nid, g.path(nid, "post_process")))
+            model_id = node["model_policy"]["model_id"]
+            if model_id not in reg.runtime_models:
+                msg = f"model '{model_id}' không nằm trong danh sách model runtime đã chốt (ADR-008)"
+                issues.append(Issue("V08", msg, nid, g.path(nid, "model_policy", "model_id")))
         elif t == "human_approval":
             if node["approval_scope"] not in reg.capabilities:
                 msg = f"approval_scope '{node['approval_scope']}' không phải capability đã đăng ký"

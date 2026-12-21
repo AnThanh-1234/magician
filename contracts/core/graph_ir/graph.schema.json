@@ -130,7 +130,7 @@
           "required": ["model_id"],
           "properties": {
             "model_id": { "type": "string", "minLength": 1 },
-            "temperature": { "type": "number", "minimum": 0, "maximum": 2 }
+            "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] }
           }
         },
         "timeout_ms": { "$ref": "#/$defs/timeoutMs" },

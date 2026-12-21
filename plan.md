@@ -26,7 +26,7 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 │           ├── types/        # CvDocument, CandidateProfile, ScreeningResult
 │           ├── rubrics/      # rb_backend_developer.json
 │           ├── templates/    # tpl_hr_screening_invite.json (mẫu agent cho danh mục, SAD 5.6)
-│           └── examples/     # hr_screening.v1_5.json + invalid/ (19 mẫu sai + expected.json)
+│           └── examples/     # hr_screening.v1_5.json + invalid/ (20 mẫu sai + expected.json)
 ├── backend/                  # Python: FastAPI app + worker
 │   ├── app/                  # platform-api, ai-compiler, integration-gateway (module riêng)
 │   ├── worker/               # execution-worker, reconciler, outbox_publisher
@@ -71,7 +71,7 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 - [ ] `events/*.schema.json`: `workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`.
 - [x] `domain_packs/hr/examples/hr_screening.v1_5.json`: copy từ SAD 6.1 (test đảm bảo README và file luôn giống nhau).
 - [x] `core/agent_template.schema.json` + mẫu agent `domain_packs/hr/templates/tpl_hr_screening_invite.json` (8 câu hỏi onboarding, SAD 5.6); capability có `connector_provider`.
-- [x] `examples/invalid/*.json`: **19 mẫu sai** (phủ đủ V01–V11), mỗi mẫu ứng với một luật validator (node không tồn tại, `ref` sai phạm vi, external thiếu approval, cycle, sai kiểu khi so sánh...).
+- [x] `examples/invalid/*.json`: **20 mẫu sai** (phủ đủ V01–V11), mỗi mẫu ứng với một luật validator (node không tồn tại, `ref` sai phạm vi, external thiếu approval, cycle, sai kiểu khi so sánh...).
 
 ### 2.2. Static Validator (`backend/validator/`)
 Các luật kiểm tra (SAD 6.4, bước 5):
@@ -117,7 +117,9 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 
 ## 3. Phase 1: Compiler MVP (tuần 3–5, cải thiện tiếp tới tuần 9)
 
-- [ ] Chốt LLM provider và model cho demo (ADR-008); viết AI Gateway: pin model, log request đã redact, cache theo `input_hash`, đếm token và chi phí.
+- [x] Chốt LLM provider và model (ADR-008): Claude Opus 5.5 cho Compiler, Claude Haiku 5.5 cho runtime; danh sách model trong `contracts/core/pack.json`, validator V08 kiểm tra.
+- [ ] Viết AI Gateway bằng Anthropic Python SDK: pin model, `effort`, structured outputs, prompt caching (system prompt + rubric), Batch API cho sàng lọc, log request đã redact, cache theo `input_hash`, đếm token và chi phí.
+- [ ] Đo chi phí thật trên golden dataset (QS-05 < 0.01 USD/CV); nếu Haiku chấm điểm chưa đạt thì thử Sonnet 5.5 cho `score_cv`.
 - [ ] Pipeline 7 giai đoạn dạng job bất đồng bộ; stream tiến độ qua SSE.
 - [ ] Requirement Resolution: sinh câu hỏi làm rõ kèm loại thông tin thiếu (config / connector / policy).
 - [ ] Vòng tự sửa: lỗi validator được đưa lại cho LLM, tối đa 2 lần.
@@ -218,7 +220,7 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 
 ## 10. Việc tiếp theo ngay
 
-1. [x] Contracts (core + HR pack), Static Validator V01–V11, 19 mẫu sai, mẫu agent HR + luật T01–T03, 54 test, CI.
+1. [x] Contracts (core + HR pack), Static Validator V01–V11, 20 mẫu sai, mẫu agent HR + luật T01–T03, 55 test, CI.
 2. [ ] `docker-compose.yml` (postgres 16, minio) + migrations toàn bộ ERD với RLS (mục 2.3). Cần cài Docker.
 3. [ ] Schema `approval/` và `events/`.
 4. [ ] Test RLS chéo tenant trong CI (Postgres service container).

@@ -239,8 +239,8 @@
         },
         "output_schema": "CandidateProfile",
         "model_policy": {
-          "model_id": "pinned-model-id",
-          "temperature": 0
+          "model_id": "claude-haiku-5-5",
+          "effort": "low"
         },
         "timeout_ms": 30000,
         "retry_policy": {
@@ -270,8 +270,8 @@
         "output_schema": "ScreeningResult",
         "post_process": "rubric_weighted_sum",
         "model_policy": {
-          "model_id": "pinned-model-id",
-          "temperature": 0
+          "model_id": "claude-haiku-5-5",
+          "effort": "medium"
         },
         "timeout_ms": 30000,
         "retry_policy": {
@@ -354,8 +354,8 @@
         },
         "output_schema": "EmailTemplate",
         "model_policy": {
-          "model_id": "pinned-model-id",
-          "temperature": 0
+          "model_id": "claude-haiku-5-5",
+          "effort": "low"
         },
         "timeout_ms": 20000,
         "retry_policy": {
@@ -456,12 +456,12 @@
       "base": {
         "llm_calls": 10,
         "tokens": 20000,
-        "cost_usd": 0.1
+        "cost_usd": 0.02
       },
       "per_item": {
         "llm_calls": 3,
         "tokens": 12000,
-        "cost_usd": 0.02
+        "cost_usd": 0.01
       },
       "max_execution_time_ms": 3600000
     }

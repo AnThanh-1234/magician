@@ -41,6 +41,7 @@ class Registry:
     type_pack: dict[str, str] = field(default_factory=dict)
     capabilities: dict[str, Capability] = field(default_factory=dict)
     post_process: set[str] = field(default_factory=set)
+    runtime_models: set[str] = field(default_factory=set)
     sensitive_terms: list[str] = field(default_factory=list)
     graph_validator: Draft202012Validator | None = None
     rubric_validator: Draft202012Validator | None = None
@@ -83,6 +84,7 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
         pack = manifest["name"]
         reg.packs.append(pack)
         reg.post_process.update(manifest.get("post_process", []))
+        reg.runtime_models.update(manifest.get("llm_models", {}).get("runtime", []))
 
         types_dir = pack_dir / "types"
         if types_dir.is_dir():

@@ -17,6 +17,7 @@
 | **v1.5** | 2026-12-21 | **Chặn gửi trùng ngay lúc INSERT** (partial index trên mọi trạng thái hiệu lực). **Artifact có version**: gửi đúng bản đã duyệt. **Phân loại capability** `none/internal/external`. **Từ chối ở cấp item** không hủy cả run. **PII nhất quán**: LLM chỉ thấy văn bản đã che PII, email dùng template có placeholder, audit log chỉ lưu ID. Thêm phạm vi `inputs.*`, tách `parse_cv`/`score_cv`, budget theo item, chiến lược OCR, Auth/RBAC/chủ sở hữu connector, cửa sổ đối soát Gmail, ERD đầy đủ `tenant_id`, Readiness Xanh/Vàng/Đỏ, API contract, tiêu chí hoàn thành demo, lộ trình có frontend chạy song song. Mẫu Graph IR được kiểm tra bằng validator trong CI. |
 | **v1.5.1** | 2026-12-21 | **Người dùng mục tiêu:** tách 4 vai trò (người dùng / người duyệt / người mua / người chặn), định nghĩa khách hàng mục tiêu (ICP) và tiêu chí loại trừ, 6 giả định H1–H6 cần kiểm chứng (`research/interview_guide.md`). Thêm **2 cách vào** cho Reverse Onboarding (dán SOP hoặc hội thoại từ base graph). Thêm R11 (doanh nghiệp không có SOP viết sẵn), R12 (chỉ hỗ trợ Gmail). |
 | **v1.5.2** | 2026-12-21 | **Đăng ký & onboarding agent** (mục 5.6): danh mục mẫu agent trong Domain Pack (`templates/`, kiểm tra bằng luật T01–T03 trong CI), luồng 8 bước từ đăng ký tới agent chạy được, **chạy thử (preview run)** không gửi gì ra ngoài, onboarding có người hỗ trợ ở MVP, thỏa thuận xử lý dữ liệu (DPA), gói & hạn mức. Thêm 4 bảng vào ERD, sequence (4), API onboarding, QS-06/QS-10, R13. Capability có thêm `connector_provider`. |
+| **v1.5.3** | 2026-12-21 | **Chốt model (ADR-008):** Claude Opus 5.5 cho Compiler (ít lần gọi, cần hiểu nghiệp vụ), Claude Haiku 5.5 cho runtime (`parse_cv`, `score_cv`, `draft_email`). Bỏ `temperature` (model mới không nhận tham số này), thay bằng `effort`. Danh sách model được phép nằm trong `contracts/core/pack.json`, validator (V08) chặn graph dùng model khác. Hạ mục tiêu chi phí xuống < 0.01 USD/CV và cập nhật budget. |
 
 ### Ánh xạ mục tài liệu ↔ arc42
 
@@ -84,7 +85,7 @@ Các bên liên quan khác:
 | Thời gian sàng lọc 100 CV (kể cả thời gian duyệt) | Từ ~10 giờ thủ công xuống < 30 phút |
 | Tỷ lệ SOP biên dịch chạy được sau ≤ 3 câu hỏi làm rõ | ≥ 80% |
 | Số lần gửi trùng / gửi sai sau approval | 0 |
-| Chi phí LLM trung bình mỗi CV | < 0.02 USD |
+| Chi phí LLM trung bình mỗi CV | < 0.01 USD (Claude Haiku 5.5, ADR-008) |
 
 ### 1.5. Khách hàng mục tiêu (ICP) & giả định cần kiểm chứng
 
@@ -123,7 +124,7 @@ Các bên liên quan khác:
 
 | Loại | Ràng buộc |
 | :--- | :--- |
-| **Kỹ thuật** | PostgreSQL ≥ 15 (RLS, queue, `pgvector` ở Roadmap). LLM qua API, không tự host model ở MVP. **Demo chốt 1 provider + 1 model pinned** (ghi trong ADR-008) để tính chi phí và tái lập kết quả. |
+| **Kỹ thuật** | PostgreSQL ≥ 15 (RLS, queue, `pgvector` ở Roadmap). LLM qua API, không tự host model ở MVP. **Chốt 1 provider (Anthropic) với 2 model pinned** (ADR-008): Claude Opus 5.5 cho Compiler, Claude Haiku 5.5 cho runtime, để tính được chi phí và tái lập kết quả. |
 | **Tích hợp** | Gmail restricted scopes cần Google OAuth verification + CASA khi lên production. MVP/demo dùng chế độ *Testing* (tối đa 100 test user; refresh token hết hạn sau 7 ngày, phải kết nối lại trước buổi demo). |
 | **Pháp lý** | Nghị định 13/2023/NĐ-CP và Luật Bảo vệ dữ liệu cá nhân (cần kiểm tra văn bản và hiệu lực chính thức tại thời điểm triển khai). |
 | **Tổ chức** | Đội phát triển 2–3 người; demo trong khoảng 11–13 tuần. |
@@ -155,7 +156,7 @@ flowchart LR
 | **Hiring Manager / Interviewer** | Gửi yêu cầu tuyển dụng, tiêu chí và lịch trống. | Email / Form / Calendar |
 | **Ứng viên (chủ thể dữ liệu)** | Nộp CV qua email hoặc form upload; có quyền yêu cầu xóa dữ liệu. | Email / Upload PDF |
 | **External Systems (3-Tier)** | Gmail/Outlook, Google/Outlook Calendar, Facebook, TopCV, ATS/ERP nội bộ. | OAuth 2.0 / REST / MCP / Assisted Draft |
-| **LLM Provider** | Biên dịch SOP → Graph IR, trích xuất và đánh giá CV (đã che PII), soạn template email. | Internal AI Gateway (pin model version) |
+| **LLM Provider** | Biên dịch SOP → Graph IR, trích xuất và đánh giá CV (đã che PII), soạn template email. | Internal AI Gateway (pin model version; Anthropic API) |
 
 ### 3.3. Nguồn CV & Phạm vi tích hợp thực tế
 TopCV và Facebook là nguồn CV chính ở Việt Nam nhưng không có API công khai cho bên thứ ba, nên thuộc **Tier 3**.
@@ -183,7 +184,7 @@ TopCV và Facebook là nguồn CV chính ở Việt Nam nhưng không có API c�
 | **Database & Queue** | PostgreSQL ≥ 15 | Relational, Graph IR (`JSONB`), Ledger, Outbox, Job Queue |
 | **Object Storage** | MinIO (demo) / S3-compatible (prod) | SOP, CV gốc, artifact |
 | **Secret Management** | Envelope encryption (demo); KMS / Vault (prod) | OAuth refresh token |
-| **LLM** | 1 provider + 1 model pinned qua AI Gateway | `temperature = 0` nếu model hỗ trợ; cache output compiler theo hash đầu vào |
+| **LLM** | Anthropic API qua AI Gateway: **Claude Opus 5.5** (`claude-opus-5-5`) cho Compiler, **Claude Haiku 5.5** (`claude-haiku-5-5`) cho runtime | Structured outputs theo `output_schema`; `effort` thay cho `temperature`; prompt caching cho system prompt + rubric; Batch API (-50%) cho sàng lọc không cần tức thì; cache output compiler theo hash đầu vào |
 | **Observability** | Structured JSON log có redaction (demo); OpenTelemetry + Prometheus/Grafana (Phase 6) | |
 
 ---
@@ -533,7 +534,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
         "cv_text": { "ref": "item.cv.redacted_text", "type": "string" }
       },
       "output_schema": "CandidateProfile",
-      "model_policy": { "model_id": "pinned-model-id", "temperature": 0 },
+      "model_policy": { "model_id": "claude-haiku-5-5", "effort": "low" },
       "timeout_ms": 30000,
       "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "RATE_LIMIT"] },
       "on_error": "continue"
@@ -548,7 +549,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
       },
       "output_schema": "ScreeningResult",
       "post_process": "rubric_weighted_sum",
-      "model_policy": { "model_id": "pinned-model-id", "temperature": 0 },
+      "model_policy": { "model_id": "claude-haiku-5-5", "effort": "medium" },
       "timeout_ms": 30000,
       "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "RATE_LIMIT"] },
       "on_error": "continue"
@@ -587,7 +588,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
         "highlights": { "ref": "nodes.score_cv.output.highlights", "type": "array" }
       },
       "output_schema": "EmailTemplate",
-      "model_policy": { "model_id": "pinned-model-id", "temperature": 0 },
+      "model_policy": { "model_id": "claude-haiku-5-5", "effort": "low" },
       "timeout_ms": 20000,
       "retry_policy": { "max_attempts": 3, "backoff": "exponential", "retry_on": ["TIMEOUT", "RATE_LIMIT"] },
       "on_error": "continue"
@@ -630,8 +631,8 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
     { "from": "hr_approve_email", "to": "send_email", "when": "approved" }
   ],
   "budget": {
-    "base": { "llm_calls": 10, "tokens": 20000, "cost_usd": 0.10 },
-    "per_item": { "llm_calls": 3, "tokens": 12000, "cost_usd": 0.02 },
+    "base": { "llm_calls": 10, "tokens": 20000, "cost_usd": 0.02 },
+    "per_item": { "llm_calls": 3, "tokens": 12000, "cost_usd": 0.01 },
     "max_execution_time_ms": 3600000
   }
 }
@@ -645,7 +646,7 @@ File: `contracts/domain_packs/hr/examples/hr_screening.v1_5.json`. Quy ước: `
 
 **Đặc tả từng loại:**
 * `trigger`: `event_source` (`manual.upload` | `gmail.inbox`), `trigger_schema`.
-* `llm_task`: `prompt_template`, `input_mapping`, `output_schema`, `model_policy`, `post_process` (tùy chọn, là **hàm tất định đã đăng ký**, ví dụ `rubric_weighted_sum`).
+* `llm_task`: `prompt_template`, `input_mapping`, `output_schema`, `model_policy` (`model_id` phải thuộc danh sách runtime trong `contracts/core/pack.json`; `effort` = `low`…`max`), `post_process` (tùy chọn, là **hàm tất định đã đăng ký**, ví dụ `rubric_weighted_sum`).
 * `condition`: chỉ có `expression` (AST). **Nhánh được khai báo duy nhất trong `edges`** bằng `when: "true" | "false"`. Dùng `switch` cho trường hợp nhiều nhánh (`when: "<case>"`).
 * `foreach`: `items`, `item_var`, `entry` (node đầu tiên của body), `body`, `max_concurrency`, `on_item_failure` (`continue` | `fail_workflow`). Body là **subgraph**: edge giữa các node trong body được hiểu theo từng item; node trong body không được có edge ra ngoài body. Mỗi item là một nhóm node execution riêng có `item_index`.
 * `human_approval`: `approval_mode` (`single` | `batch`), `approval_scope`, `artifact_source`, `render_context`, `editable`, `approver_policy`, `approval_expiry_policy` (`on_expiry: "TIMED_OUT"`). Edge ra dùng `when: "approved"`. **Output:** `approved_artifact` kiểu `ArtifactRef = { artifact_id, version }`, trỏ tới bản đã render và có thể đã được HR sửa. Input của capability `external` chỉ được lấy từ output này (luật V09).
@@ -972,7 +973,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 * Kiểm tra output: email chỉ được chứa link thuộc **allowlist domain** của tenant; placeholder phải thuộc danh sách cho phép; màn hình duyệt **highlight nội dung có nguồn gốc `untrusted`** (ví dụ `highlights` trích từ CV).
 
 ### 9.4. Execution Budget
-* Budget của run = `base + per_item × số_item`, tính **khi bắt đầu run**. Ví dụ 100 CV: 310 LLM calls, 1.22M tokens, 2.10 USD.
+* Budget của run = `base + per_item × số_item`, tính **khi bắt đầu run**. Ví dụ 100 CV: 310 LLM calls, 1.22M tokens, trần 1.02 USD (chi phí thực tế ước tính ~0.2–0.4 USD với Claude Haiku 5.5).
 * `max_execution_time_ms` mặc định là 1 giờ (không tính thời gian chờ duyệt).
 * Vượt ngưỡng thì run chuyển `PAUSED (BUDGET_EXCEEDED)`, người dùng tăng budget rồi resume.
 * Ước tính chi phí trong 1.4 và QS-05 dựa trên model đã chốt ở ADR-008. Phải đo lại ở Phase 1 trên golden dataset.
@@ -1013,7 +1014,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **005** | Expression AST riêng, allowlist toán tử | CEL (chuỗi), JSONLogic (AST JSON) | Kiểm soát chặt allowlist và kiểu dữ liệu tĩnh theo schema riêng; dễ hiển thị trên UI | Phải tự viết evaluator và type-checker; ít tính năng hơn CEL |
 | **006** | at-least-once + Ledger + Reconciliation | Cam kết exactly-once | Trung thực với bản chất gọi API ngoài | Có trường hợp `UNKNOWN` cần đối soát, đôi khi cần người xử lý |
 | **007** | Shared DB + RLS | DB riêng cho mỗi tenant | Chi phí vận hành thấp | Bắt buộc `SET LOCAL` và test cô lập chéo tenant |
-| **008** | 1 provider + 1 model pinned qua AI Gateway; `temperature = 0` nếu hỗ trợ; cache output compiler theo `input_hash` | Đa provider động | Giảm biến động, dễ chạy regression test và tính chi phí | `temperature = 0` **không đảm bảo** tất định tuyệt đối, nên phải dựa vào cache + golden dataset |
+| **008** | 1 provider (Anthropic) qua AI Gateway, 2 model pinned: **Claude Opus 5.5** cho Compiler, **Claude Haiku 5.5** cho runtime; điều chỉnh bằng `effort`; structured outputs; cache output compiler theo `input_hash` | Đa provider động; một model cho tất cả (Opus 5.5: ~0.06 USD/CV; Sonnet 5.5: ~0.03 USD/CV) | Compiler gọi ít nên dùng model mạnh nhất gần như không tốn thêm; runtime gọi ~3 lần/CV nên dùng model rẻ nhất (~0.002 USD/CV); ít biến động, dễ regression test | Model mới **không nhận `temperature`**, nên tính tái lập dựa vào cache + golden dataset; nếu Haiku chấm điểm CV chưa đạt trên golden dataset thì nâng `score_cv` lên Sonnet 5.5 (chỉ sửa danh sách model + graph) |
 | **009** | Artifact có version; manifest trỏ `artifact_id + version` | Hash nội dung trong node output | HR sửa được nội dung mà vẫn chống TOCTOU; gửi đúng bản đã duyệt | Thêm bảng và bước render |
 | **010** | Che PII trước khi gửi LLM; template có placeholder | Gửi CV thô tới LLM | Giảm rủi ro chuyển dữ liệu xuyên biên giới; quyền xóa dữ liệu khả thi | NER có thể sót (R10); chất lượng trích xuất có thể giảm nhẹ |
 
@@ -1027,7 +1028,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **QS-02** | Security | Sửa người nhận trong artifact đã duyệt (ngoài luồng UI) | Thực thi bị chặn 100%, ghi audit, yêu cầu duyệt lại |
 | **QS-03** | Isolation | User tenant A truy vấn `run_id` của tenant B | Trả `404`, không lộ sự tồn tại của bản ghi |
 | **QS-04** | Performance | Upload 100 CV PDF (concurrency 15) | Sàng lọc xong trong < 5 phút nếu CV có text layer; < 10 phút nếu ≤ 30% cần OCR (không tính thời gian chờ duyệt) |
-| **QS-05** | Cost | 1 CV đi qua `parse_cv` + `score_cv` + `draft_email` | < 0.02 USD với model đã chốt |
+| **QS-05** | Cost | 1 CV đi qua `parse_cv` + `score_cv` + `draft_email` | < 0.01 USD với Claude Haiku 5.5 (ước tính ~0.002–0.004 USD, đo lại ở Phase 1) |
 | **QS-06** | Usability | Admin mới đăng ký, chọn mẫu HR, trả lời câu hỏi onboarding, kết nối Gmail; sau đó duyệt lô 40 email | Agent đạt Readiness Xanh và publish được trong < 10 phút kể từ lúc đăng ký; duyệt lô 40 email trong < 5 phút |
 | **QS-07** | Correctness | Duyệt 37 / từ chối 3 email trong một batch | 37 email được gửi, 3 item `REJECTED`, run `COMPLETED` (không bị hủy) |
 | **QS-08** | Idempotency | Cố tạo manifest/ledger thứ hai cho item đã gửi hoặc đang `UNKNOWN` | Bị chặn **trước khi** gọi API (partial unique index / quy tắc ứng dụng) |
@@ -1044,7 +1045,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **R2** | Không lấy được CV tự động từ TopCV/Facebook | Cao | Cao | Ingest qua Gmail/upload; tìm partnership |
 | **R3** | Gmail restricted scope cần CASA | Chắc chắn khi lên production | Cao | Demo ở *Testing mode*; dự trù ngân sách verification |
 | **R4** | Vi phạm quy định bảo vệ dữ liệu cá nhân | Trung bình | Rất cao | Consent gate, che PII, retention, quyền xóa, audit không chứa PII |
-| **R5** | LLM không ổn định hoặc bị đổi model | Trung bình | Trung bình | Pin version, cache theo `input_hash`, regression test |
+| **R5** | LLM không ổn định hoặc bị đổi model | Trung bình | Trung bình | Pin version (danh sách model trong `contracts/core/pack.json`, validator V08), cache theo `input_hash`, regression test trên golden dataset |
 | **R6** | Tự xây runtime phát sinh bug khó tìm | Trung bình | Cao | Chaos test có chủ đích (Phase 2 exit); đánh giá Temporal (ADR-003) |
 | **R7** | Đối thủ lớn (Microsoft, Zapier, n8n) ra tính năng tương tự | Cao | Trung bình | Tập trung vào an toàn thực thi + thị trường nội địa |
 | **R8** | CV dạng ảnh (Canva/scan) làm OCR sai hoặc chậm | Cao | Trung bình | OCR fallback, cờ `needs_review`, metric `ocr_fallback_rate`, QS-04 có kịch bản OCR |
