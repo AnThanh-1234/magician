@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/events/run.created.schema.json",
+  "title": "Event: run.created",
+  "description": "Phát ra qua Transactional Outbox khi tạo mới một workflow run (live hoặc preview) kèm config_snapshot và budget đã tính (SAD 5.6, 7.6, 9.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "tenant_id",
+    "aggregate_type",
+    "aggregate_id",
+    "occurred_at",
+    "trace_id",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "./envelope.schema.json#/$defs/schema_version"
+    },
+    "event_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "event_type": {
+      "const": "run.created"
+    },
+    "tenant_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "aggregate_type": {
+      "const": "workflow_run"
+    },
+    "aggregate_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "occurred_at": {
+      "$ref": "./envelope.schema.json#/$defs/iso_datetime"
+    },
+    "trace_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "workflow_version_id",
+        "job_id",
+        "mode",
+        "item_count",
+        "budget_limit",
+        "created_by"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workflow_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^job_[a-z0-9_]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "live",
+            "preview"
+          ]
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "budget_limit": {
+          "$ref": "./envelope.schema.json#/$defs/budget_counter"
+        },
+        "created_by": {
+          "type": "string",
+          "pattern": "^usr_[a-z0-9]+$"
+        }
+      }
+    }
+  }
+}

@@ -17,6 +17,16 @@ from .bindings import is_job, validate_job
 from .patches import apply_patches, is_patch
 from .policies import validate_approval_policy, validate_approval_preset, validate_scoring_policy, validate_tier_preset
 from .registry import Registry, load_registry
+from .runtime import (
+    is_artifact,
+    is_config_snapshot,
+    is_event,
+    is_manifest,
+    validate_artifact,
+    validate_config_snapshot,
+    validate_event,
+    validate_manifest,
+)
 from .templates import is_template, validate_template
 from .validate import Issue, validate_graph
 
@@ -32,6 +42,14 @@ def detect(doc: Any) -> tuple[str, Callable[[Any, Registry], list[Issue]]]:
         return "graph patch", _patch
     if is_job(doc):
         return "job", validate_job
+    if is_artifact(doc):
+        return "artifact", validate_artifact
+    if is_manifest(doc):
+        return "approval manifest", validate_manifest
+    if is_config_snapshot(doc):
+        return "config snapshot", validate_config_snapshot
+    if is_event(doc):
+        return "outbox event", validate_event
     if isinstance(doc, dict):
         policy_id, preset_id = str(doc.get("policy_id", "")), str(doc.get("preset_id", ""))
         if policy_id.startswith("sp_"):

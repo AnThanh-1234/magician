@@ -19,12 +19,13 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
-      - name: Validate graph mẫu, policy, preset, mẫu agent, job và patch
+      - name: Validate graph mẫu, policy, preset, mẫu agent, job, patch và runtime contracts
         run: >-
           python -m validator
           ../contracts/domain_packs/*/examples/*.json
           ../contracts/domain_packs/*/examples/jobs/*.json
           ../contracts/domain_packs/*/examples/patches/*.json
+          ../contracts/domain_packs/*/examples/runtime/*.json
           ../contracts/domain_packs/*/scoring_policies/*.json
           ../contracts/domain_packs/*/tier_presets/*.json
           ../contracts/domain_packs/*/approval_policies/*.json

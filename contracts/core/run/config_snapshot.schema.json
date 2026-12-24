@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/run/config_snapshot.schema.json",
+  "title": "Run Config Snapshot",
+  "description": "Ảnh chụp bất biến của toàn bộ cấu hình gắn vào một workflow run tại thời điểm bắt đầu (DD-01 mục 4.1, 14). Mọi bước thực thi của run chỉ đọc từ snapshot này.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "workflow_version_id",
+    "workflow_version",
+    "resolved_hash",
+    "approval_policies"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.6"
+    },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_version_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "resolved_hash": {
+      "description": "SHA-256 hex của resolved graph IR đã đóng băng trong workflow_version.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "job_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^job_[a-z0-9_]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "job_context": {
+      "description": "Dữ liệu chỉ đọc cho phạm vi ref job.* (không chứa PII của HM/recruiter).",
+      "type": "object"
+    },
+    "scoring_policy": {
+      "$ref": "#/$defs/policy_ref"
+    },
+    "approval_policies": {
+      "description": "Ánh xạ từ mọi policy_slot trong graph sang đúng version Approval Policy đã phân giải theo thứ tự Job → Tenant → Pack.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/policy_ref"
+      }
+    },
+    "email_templates": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tenant_variables": {
+      "description": "Giá trị đã đóng băng của các biến vars.* có source = tenant_config.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "integer",
+          "boolean"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "policy_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+_[a-z0-9_]+$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

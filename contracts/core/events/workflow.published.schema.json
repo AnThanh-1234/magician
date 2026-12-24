@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/events/workflow.published.schema.json",
+  "title": "Event: workflow.published",
+  "description": "Phát ra qua Transactional Outbox khi một workflow_version bất biến được publish sau khi vượt qua Static Validator và Readiness (SAD 6.4 bước 7, 7.5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "tenant_id",
+    "aggregate_type",
+    "aggregate_id",
+    "occurred_at",
+    "trace_id",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "./envelope.schema.json#/$defs/schema_version"
+    },
+    "event_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "event_type": {
+      "const": "workflow.published"
+    },
+    "tenant_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "aggregate_type": {
+      "const": "workflow"
+    },
+    "aggregate_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "occurred_at": {
+      "$ref": "./envelope.schema.json#/$defs/iso_datetime"
+    },
+    "trace_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow_id",
+        "workflow_version_id",
+        "workflow_version",
+        "graph_schema_version",
+        "resolved_hash",
+        "published_by"
+      ],
+      "properties": {
+        "workflow_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workflow_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "graph_schema_version": {
+          "const": "1.6"
+        },
+        "base_template": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "template_id",
+                "version"
+              ],
+              "properties": {
+                "template_id": {
+                  "type": "string",
+                  "pattern": "^tpl_[a-z0-9_]+$"
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "patch_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "published_by": {
+          "type": "string",
+          "pattern": "^usr_[a-z0-9]+$"
+        }
+      }
+    }
+  }
+}

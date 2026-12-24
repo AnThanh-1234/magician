@@ -1,6 +1,6 @@
 # KẾ HOẠCH TRIỂN KHAI
 
-Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này chia mục 14 của SAD thành các việc cụ thể, kiểm tra được.
+Tài liệu kiến trúc: [README.md](README.md) (SAD v1.6) · Tùy biến quy trình: [DD-01](docs/design/DD-01_tuy_bien_quy_trinh.md) · Phân định Tự xây vs. Dùng sẵn: [ADR-014](docs/design/ADR-014_build_vs_reuse.md). Kế hoạch này chia mục 14 của SAD thành các việc cụ thể, kiểm tra được.
 
 **Mục tiêu:** demo HR Recruitment Agent chạy end-to-end trong **~12 tuần** (Phase 0–5) với đội 2–3 người.
 **Quy ước:** `[ ]` chưa làm · `[~]` đang làm · `[x]` xong. Mỗi phase chỉ được coi là xong khi đạt **Exit Criteria**.
@@ -11,11 +11,15 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 
 ```
 .
-├── README.md                 # SAD v1.5
+├── README.md                 # SAD v1.6 (ERD hợp nhất ở mục 5.3)
 ├── plan.md                   # file này
+├── docs/design/              # DD-01 (tùy biến quy trình), ADR-014 (Build vs. Reuse Matrix)
 ├── contracts/                # Nguồn sự thật: JSON Schema (Phase 0)
 │   ├── core/                 # Lõi, dùng chung mọi nghiệp vụ
-│   │   ├── graph_ir/         # graph.schema.json, expression.schema.json
+│   │   ├── graph_ir/         # graph.schema.json, expression.schema.json, graph_patch.schema.json
+│   │   ├── approval/         # artifact.schema.json, manifest.schema.json
+│   │   ├── run/              # config_snapshot.schema.json
+│   │   ├── events/           # envelope + workflow.published, run.created, checkpoint.created, operation.unknown
 │   │   ├── capability.schema.json
 │   │   ├── capabilities.json # email.send, calendar.freebusy, calendar.book
 │   │   ├── types/            # ArtifactRef, EmailTemplate, RenderedEmail, PolicyRef
@@ -27,7 +31,7 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 │           ├── scoring_policies/, tier_presets/, approval_policies/, approval_presets/   # policy-as-data (DD-01)
 │           ├── job_requisition.schema.json
 │           ├── templates/    # tpl_hr_screening_invite.json (mẫu agent cho danh mục, SAD 5.6)
-│           └── examples/     # hr_screening.v1_6.json, jobs/, patches/, invalid/ (26 mẫu sai + expected.json)
+│           └── examples/     # hr_screening.v1_6.json, jobs/, patches/, runtime/, invalid/ (26 mẫu sai + expected.json)
 ├── backend/                  # Python: FastAPI app + worker
 │   ├── app/                  # platform-api, ai-compiler, integration-gateway (module riêng)
 │   ├── worker/               # execution-worker, reconciler, outbox_publisher
@@ -67,9 +71,9 @@ Tài liệu kiến trúc: [README.md](README.md) (SAD v1.5). Kế hoạch này c
 - [x] Discriminated union theo `type`: `trigger`, `llm_task`, `condition`, `foreach`, `human_approval`, `tool_call` (SAD 6.2).
 - [x] `core/graph_ir/expression.schema.json`: AST với allowlist 13 toán tử, toán hạng `ref` / `value` (SAD 6.3).
 - [x] Capability registry: `core/capabilities.json` (`email.send`, `calendar.book` external; `calendar.freebusy` none) + `domain_packs/hr/capabilities.json` (`candidate.update_status` internal).
-- [x] Kiểu dữ liệu: core (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`), hr (`CvDocument`, `CandidateProfile`, `ScreeningResult`).
-- [ ] `approval/manifest.schema.json`, `approval/artifact.schema.json` (làm cùng migrations ở 2.3).
-- [ ] `events/*.schema.json`: `workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`.
+- [x] Kiểu dữ liệu: core (`ArtifactRef`, `EmailTemplate`, `RenderedEmail`, `PolicyRef`), hr (`CvDocument`, `CandidateProfile`, `ScreeningResult`, `JobContext`).
+- [x] `approval/manifest.schema.json`, `approval/artifact.schema.json`, `run/config_snapshot.schema.json` + ví dụ mẫu trong `domain_packs/hr/examples/runtime/`.
+- [x] `events/*.schema.json`: `envelope`, `workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`.
 - [x] `domain_packs/hr/examples/hr_screening.v1_6.json`: copy từ SAD 6.1 (test đảm bảo README và file luôn giống nhau).
 - [x] `core/agent_template.schema.json` + mẫu agent `domain_packs/hr/templates/tpl_hr_screening_invite.json` (8 câu hỏi onboarding, SAD 5.6); capability có `connector_provider`.
 - [x] Policy-as-data (DD-01 Phase 0): Scoring Policy, Tier Preset, Approval Policy, Approval Preset, Job Requisition, Graph Patch (schema + mẫu).
@@ -90,7 +94,12 @@ Các luật kiểm tra (SAD 6.4, bước 5):
 - [x] V11 / S06: chặn tiêu chí nhạy cảm trong Scoring Policy (danh sách từ khóa và biến đại diện, SAD 9.5).
 - [x] S01–S06 (Scoring Policy, Tier Preset), A01–A04 (Approval Policy, Preset), J01–J03 (Job), G01–G05 (Graph Patch, `resolved_hash`).
 - [x] T01–T03 cho mẫu agent: schema; target trỏ đúng vị trí và default khớp graph; biến `tenant_config` và capability cần kết nối đều có câu hỏi.
+- [x] M01–M03 (Artifact & Approval Manifest, gồm kiểm tra canonical SHA-256 Unicode NFC), C01–C02 (Run Config Snapshot), E01–E02 (Outbox Events).
 - [x] Output lỗi dạng có cấu trúc `{rule, node_id, path, message}`, để compiler dùng được trong vòng tự sửa.
+
+### 2.2b. Kiến trúc & Mô hình dữ liệu hợp nhất
+- [x] Hợp nhất ERD lõi và ERD tùy biến quy trình thành một mô hình duy nhất tại `README.md` mục 5.3.
+- [x] Chốt [ADR-014](docs/design/ADR-014_build_vs_reuse.md): phân định ranh giới Tự xây (Core IP) vs. Tái sử dụng Module mở (`Docling`, `Microsoft Presidio`, `PgQueuer`/`Procrastinate`, `elkjs`) và Managed API sau ranh giới PII.
 
 ### 2.3. Database & hạ tầng
 - [ ] `docker-compose.yml`: postgres 16, minio, app, worker.
@@ -112,7 +121,7 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 - [ ] Nếu H4 cho thấy đa số không có quy trình viết sẵn: thêm base graph HR + luồng hội thoại vào Phase 1 (R11).
 
 **Exit Criteria Phase 0:**
-- `hr_screening.v1_5.json` qua validator; 10/10 mẫu sai bị bắt đúng luật.
+- `hr_screening.v1_6.json` và toàn bộ policy/preset/template/job/patch/runtime contracts qua validator; 26/26 mẫu sai bị bắt đúng luật V01–V11.
 - Migrations chạy sạch; test RLS chéo tenant pass.
 - CI xanh.
 
@@ -226,8 +235,8 @@ Kịch bản, mẫu ghi chép và quy tắc ra quyết định: [research/interv
 
 ## 10. Việc tiếp theo ngay
 
-1. [x] Contracts (core + HR pack), Static Validator V01–V11, 26 mẫu sai, mẫu agent HR + luật T01–T03, policy-as-data + graph patch (DD-01 Phase 0, luật S/A/J/G), 135 test, CI.
-2. [ ] `docker-compose.yml` (postgres 16, minio) + migrations toàn bộ ERD với RLS (mục 2.3). Cần cài Docker.
-3. [ ] Schema `approval/` và `events/`.
-4. [ ] Test RLS chéo tenant trong CI (Postgres service container).
-5. [ ] Bắt đầu phỏng vấn HR (mục 2.5).
+1. [x] Contracts Phase 0 hoàn chỉnh (core + HR pack + `approval/` + `run/` + `events/`), Static Validator (`V01–V11`, `S/A/J/G/T`, `M/C/E`), 26 mẫu sai, ERD hợp nhất v1.6, [ADR-014](docs/design/ADR-014_build_vs_reuse.md) (Build vs. Reuse), 162 test, CI.
+2. [ ] `docker-compose.yml` (postgres 16, minio) + migrations toàn bộ ERD hợp nhất với RLS (mục 2.3).
+3. [ ] Test RLS chéo tenant trong CI (Postgres service container).
+4. [ ] Chạy 3 mini-spikes thực nghiệm (Gmail `Message-ID` R9, `Docling` + `Presidio` trên CV tiếng Việt R8/R10, chi phí prompt chấm CV QS-05) và đặc tả `DD-02` / `DD-03` / `DD-04`.
+5. [ ] Bắt đầu phỏng vấn HR (mục 2.5 + H7–H10).

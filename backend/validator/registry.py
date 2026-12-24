@@ -26,6 +26,14 @@ _CORE_SCHEMAS = {
     "approval_policy": "policy/approval_policy.schema.json",
     "approval_preset": "policy/approval_preset.schema.json",
     "template": "agent_template.schema.json",
+    "artifact": "approval/artifact.schema.json",
+    "manifest": "approval/manifest.schema.json",
+    "config_snapshot": "run/config_snapshot.schema.json",
+    "event_envelope": "events/envelope.schema.json",
+    "event:workflow.published": "events/workflow.published.schema.json",
+    "event:run.created": "events/run.created.schema.json",
+    "event:checkpoint.created": "events/checkpoint.created.schema.json",
+    "event:operation.unknown": "events/operation.unknown.schema.json",
 }
 
 

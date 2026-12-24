@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/events/operation.unknown.schema.json",
+  "title": "Event: operation.unknown",
+  "description": "Phát ra ngay khi một dòng TOOL_EXECUTION_LEDGER ở trạng thái DISPATCHING bị quá hạn lease và chuyển sang UNKNOWN để kích hoạt Reconciler và cảnh báo tức thì cho operator (SAD 7.2, 9.6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "tenant_id",
+    "aggregate_type",
+    "aggregate_id",
+    "occurred_at",
+    "trace_id",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "./envelope.schema.json#/$defs/schema_version"
+    },
+    "event_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "event_type": {
+      "const": "operation.unknown"
+    },
+    "tenant_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "aggregate_type": {
+      "const": "tool_execution_ledger"
+    },
+    "aggregate_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "occurred_at": {
+      "$ref": "./envelope.schema.json#/$defs/iso_datetime"
+    },
+    "trace_id": {
+      "$ref": "./envelope.schema.json#/$defs/non_empty_id"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_id",
+        "run_id",
+        "node_id",
+        "item_index",
+        "logical_operation_id",
+        "capability",
+        "connector_id",
+        "idempotency_key",
+        "dispatch_count",
+        "lease_expired_at",
+        "reason"
+      ],
+      "properties": {
+        "ledger_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "item_index": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logical_operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "connector_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dispatch_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lease_expired_at": {
+          "$ref": "./envelope.schema.json#/$defs/iso_datetime"
+        },
+        "reason": {
+          "enum": [
+            "LEASE_EXPIRED_AFTER_DISPATCH",
+            "PROVIDER_TIMEOUT_AFTER_DISPATCH"
+          ]
+        }
+      }
+    }
+  }
+}

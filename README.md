@@ -1,7 +1,7 @@
-# TÀI LIỆU KIẾN TRÚC HỆ THỐNG (SAD v1.5)
+# TÀI LIỆU KIẾN TRÚC HỆ THỐNG (SAD v1.6)
 
 **Tên dự án:** Agentic Workflow Compiler & Integration Platform
-**Phiên bản:** 1.5 (Execution-Safe / Privacy-Consistent / Demo & Thesis Ready)
+**Phiên bản:** 1.6 (Execution-Safe / Policy-as-Data / Privacy-Consistent / Demo & Thesis Ready)
 **Mô hình tài liệu:** C4 Model + arc42 (đầy đủ 12 mục, xem bảng ánh xạ)
 **Gói nghiệp vụ mẫu (Wedge #1):** HR Recruitment Agent
 
@@ -19,6 +19,7 @@
 | **v1.5.2** | 2026-12-21 | **Đăng ký & onboarding agent** (mục 5.6): danh mục mẫu agent trong Domain Pack (`templates/`, kiểm tra bằng luật T01–T03 trong CI), luồng 8 bước từ đăng ký tới agent chạy được, **chạy thử (preview run)** không gửi gì ra ngoài, onboarding có người hỗ trợ ở MVP, thỏa thuận xử lý dữ liệu (DPA), gói & hạn mức. Thêm 4 bảng vào ERD, sequence (4), API onboarding, QS-06/QS-10, R13. Capability có thêm `connector_provider`. |
 | **v1.5.3** | 2026-12-21 | **Chốt model (ADR-008):** Claude Opus 5.5 cho Compiler (ít lần gọi, cần hiểu nghiệp vụ), Claude Haiku 5.5 cho runtime (`parse_cv`, `score_cv`, `draft_email`). Bỏ `temperature` (model mới không nhận tham số này), thay bằng `effort`. Danh sách model được phép nằm trong `contracts/core/pack.json`, validator (V08) chặn graph dùng model khác. Hạ mục tiêu chi phí xuống < 0.01 USD/CV và cập nhật budget. |
 | **v1.6** | 2026-12-21 | **Tùy biến quy trình theo doanh nghiệp** (thiết kế chi tiết: [DD-01](docs/design/DD-01_tuy_bien_quy_trinh.md)). Graph IR v1.6: node `switch` (kiểm tra phủ đủ nhánh), `human_approval` tách `decision`/`content` và trỏ tới `policy_slot`, nhánh `rejected`/`timed_out`, phạm vi ref `job.*`, V06 dùng dominator (OR-join). **Scoring Policy** thay Rubric (thang mức + anchor, nhóm, knockout, cấp bậc, tier → route). **Approval Policy** + 4 preset (HR tự quyết / HM chọn, HR gửi / HM duyệt email / thêm trưởng phòng cho senior). Role `hiring_manager`. Job Requisition là đơn vị cấu hình. **Graph patch** để tenant sửa graph mà vẫn nâng cấp được mẫu. Luật mới S01–S06, A01–A04, J01–J03, G01–G05. ADR-011–013, QS-11–16. |
+| **v1.6.1** | 2026-12-24 | **Hợp nhất ERD v1.6, hoàn tất Contracts Phase 0 & chốt ADR-014 (Build vs. Reuse):** hợp nhất ERD mục 5.3 và DD-01 mục 15 thành một mô hình dữ liệu duy nhất (`WORKFLOWS` gộp `TENANT_WORKFLOWS`, `APPROVAL_TASKS` thay `APPROVAL_CHECKPOINTS`, khóa chính tổ hợp cho `ARTIFACTS`). Bổ sung JSON Schema và luật validator cho `approval/artifact`, `approval/manifest` (`M01–M03`), `run/config_snapshot` (`C01–C02`), `events/*` (`E01–E02`). Chốt ma trận Tự xây vs. Tái sử dụng thư viện/API ([ADR-014](docs/design/ADR-014_build_vs_reuse.md)). |
 
 ### Ánh xạ mục tài liệu ↔ arc42
 
@@ -174,19 +175,19 @@ TopCV và Facebook là nguồn CV chính ở Việt Nam nhưng không có API c�
 3. **Graph IR làm trung tâm:** SOP được biên dịch về định dạng trung gian có kiểu chặt, độc lập với LLM và với runtime.
 4. **Contract-first:** JSON Schema của Graph IR, Capability và kiểu dữ liệu nằm trong `contracts/`, tách **`contracts/core/`** (dùng chung mọi nghiệp vụ) và **`contracts/domain_packs/<pack>/`** (riêng từng nghiệp vụ, ví dụ `hr`). Mọi file mẫu (kể cả mẫu ở mục 6.1) **phải qua Static Validator (`backend/validator`) trong CI**; test còn kiểm tra mẫu trong README giống hệt file trong `contracts/`. Mẫu agent trong danh mục (`contracts/domain_packs/<pack>/templates/`, mục 5.6) cũng phải qua validator.
 
-### 4.2. Technology Stack
+### 4.2. Technology Stack (chi tiết phân định Tự xây vs. Dùng sẵn: [ADR-014](docs/design/ADR-014_build_vs_reuse.md))
 
-| Lớp | Công nghệ | Ghi chú |
+| Lớp | Công nghệ chốt dùng | Phân định ([ADR-014](docs/design/ADR-014_build_vs_reuse.md)) & Ghi chú |
 | :--- | :--- | :--- |
-| **Frontend (Web Studio)** | Next.js (TypeScript) + Tailwind CSS + React Flow | Graph, Readiness Badge, form làm rõ yêu cầu, Batch Approval, dashboard |
-| **Backend API & Compiler** | Python (FastAPI + Pydantic v2) | JSON Schema, LLM SDK, xử lý PDF |
-| **Execution Worker** | Python (asyncio) | Claim job bằng `SKIP LOCKED`, lease + heartbeat |
-| **CV Ingestion** | PyMuPDF (trích text) → OCR fallback (Tesseract `vie`, hoặc LLM đa phương thức trên ảnh đã che vùng PII) | Xem mục 6.6 |
-| **Database & Queue** | PostgreSQL ≥ 15 | Relational, Graph IR (`JSONB`), Ledger, Outbox, Job Queue |
-| **Object Storage** | MinIO (demo) / S3-compatible (prod) | SOP, CV gốc, artifact |
-| **Secret Management** | Envelope encryption (demo); KMS / Vault (prod) | OAuth refresh token |
-| **LLM** | Anthropic API qua AI Gateway: **Claude Opus 5.5** (`claude-opus-5-5`) cho Compiler, **Claude Haiku 5.5** (`claude-haiku-5-5`) cho runtime | Structured outputs theo `output_schema`; `effort` thay cho `temperature`; prompt caching cho system prompt + Scoring Policy; Batch API (-50%) cho sàng lọc không cần tức thì; cache output compiler theo hash đầu vào |
-| **Observability** | Structured JSON log có redaction (demo); OpenTelemetry + Prometheus/Grafana (Phase 6) | |
+| **Frontend (Web Studio)** | Next.js (TypeScript) + Tailwind/`shadcn/ui` + `@xyflow/react` + **`elkjs`** + **`@tanstack/react-table`** + `openapi-typescript` | *Module mở:* `elkjs` tự động dàn trang DAG & subgraph `foreach` (do Graph IR không lưu tọa độ); TanStack Table cho bảng Batch Approval |
+| **Backend API & ORM** | Python (FastAPI + Pydantic v2 + SQLAlchemy 2.0 async + `asyncpg` + Alembic) | *Tự xây lõi:* Static Validator (`V/S/A/J/G/T/M/C/E`), Readiness Engine, Policy/Manifest/Ledger Engine |
+| **Auth & SSO** | `Authlib` (Google OIDC + `HttpOnly` session cho Demo); sẵn sàng cắm `Clerk` / `Logto` (SaaS/Enterprise) | *Module/Dịch vụ sẵn:* không tự viết OIDC/PKCE hay xoay vòng mật khẩu; map token sang `(user_id, tenant_id, role)` cho RLS |
+| **Execution Worker & Queue** | Python (`asyncio`) + **`PgQueuer` / `Procrastinate`** trên PostgreSQL (`SKIP LOCKED` + `LISTEN/NOTIFY`) | *Module mở + Lõi tự xây:* thư viện lo đánh thức worker & quản lý pool; State Machine, OR-join và Ledger `T1→Call→T2` tự xây 100% |
+| **CV Ingestion & Che PII** | **`Docling`** (PDF 2 cột) → **Cloud Document AI** (OCR fallback có DPA; `Tesseract` offline) → **`Microsoft Presidio`** + Local VN NER (ONNX) | *Module mở + API có DPA:* giữ bố cục CV Canva/2 cột; Presidio + NER chạy CPU nội bộ (0 byte PII gửi tới LLM — xem mục 6.6) |
+| **Database & Storage** | PostgreSQL ≥ 15 (RLS, `JSONB`, Ledger, Outbox, Queue) · MinIO (demo) / S3 (prod) | Không dùng Redis/Kafka ở MVP |
+| **Tích hợp & Secret** | `google-api-python-client` + **`tenacity`** + **`pybreaker`** + **`cryptography`** (`AESGCM`); mở rộng đa provider qua `Nango` + MS Graph | Envelope encryption (demo) / KMS-Vault (prod); bọc sau `CapabilityAdapter` để thêm Outlook không sửa lõi (R12) |
+| **LLM** | **`anthropic` Python SDK** qua `AiGateway`: **Claude Opus 5.5** (`claude-opus-5-5`) cho Compiler, **Claude Haiku 5.5** (`claude-haiku-5-5`) cho runtime | Structured outputs; `effort` thay `temperature`; Prompt Caching; Message Batches API (-50%); chốt chặn regex 0 PII tại `AiGateway` |
+| **Observability** | **`structlog`** (JSON + processor tự động redact PII/token) + `opentelemetry-api/sdk` | Prometheus/Grafana đầy đủ ở Phase 6 |
 
 ---
 
@@ -225,146 +226,70 @@ flowchart TB
 
 **Deployment Profile cho Demo:** 2 tiến trình: `app` (`platform-api` + `ai-compiler` + `integration-gateway`) và `worker` (`execution-worker` + `outbox_publisher`). Ranh giới module giữ ở mức package/namespace.
 
-### 5.3. Mô hình Dữ liệu Cốt lõi (ERD)
+### 5.3. Mô hình Dữ liệu Cốt lõi — ERD Hợp nhất (v1.6)
 
-Mọi bảng nghiệp vụ đều có `tenant_id` và bật RLS (mục 9.1).
+Mọi bảng nghiệp vụ và bảng kỹ thuật gắn với dữ liệu khách hàng đều có cột `tenant_id` và bật `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY` (mục 9.1). Mô hình dưới đây đã **hợp nhất hoàn toàn** kiến trúc lõi và thiết kế tùy biến quy trình ([DD-01](docs/design/DD-01_tuy_bien_quy_trinh.md)):
+
+* **Gộp `TENANT_WORKFLOWS` vào `WORKFLOWS`:** bản nháp workflow của tenant lưu trực tiếp `base_template_id`, `base_version`, `patches` và `draft_resolved_graph`; khi publish sẽ đóng băng thành một dòng bất biến trong `WORKFLOW_VERSIONS`.
+* **Thay `APPROVAL_CHECKPOINTS` đơn bước bằng `APPROVAL_TASKS` + `APPROVAL_TASK_ASSIGNEES`:** hỗ trợ cả duyệt quyết định (`decision`) và duyệt nội dung (`content`) nhiều bước tuần tự, gom lô qua `batch_id`, `quorum` và `escalate`.
+* **Khóa chính tổ hợp cho `ARTIFACTS`:** `(tenant_id, artifact_id, version)` để lưu bất biến mọi phiên bản `v1..vn` của cùng một `artifact_id` khi HR chỉnh sửa nội dung trong Batch Approval.
 
 ```mermaid
 erDiagram
+  TENANTS ||--|| TENANT_SETTINGS : configures
   TENANTS ||--o{ USERS : has
+  TENANTS ||--o{ USER_INVITATIONS : invites
   TENANTS ||--o{ CONNECTORS : configures
+  TENANTS ||--o{ DEPARTMENTS : organizes
+  DEPARTMENTS ||--o{ JOB_REQUISITIONS : owns
+  TENANTS ||--o{ SCORING_POLICIES : defines
+  TENANTS ||--o{ APPROVAL_POLICIES : defines
+  SCORING_POLICIES ||--o{ JOB_REQUISITIONS : "pinned by"
+  JOB_REQUISITIONS ||--o{ JOB_MEMBERS : assigns
+  USERS ||--o{ JOB_MEMBERS : participates
+  JOB_REQUISITIONS ||--o{ JOB_POLICY_BINDINGS : binds
+  APPROVAL_POLICIES ||--o{ JOB_POLICY_BINDINGS : "bound to slot"
+
+  TENANTS ||--o{ INSTALLED_AGENTS : installs
+  INSTALLED_AGENTS ||--o{ ONBOARDING_ANSWERS : collects
+  INSTALLED_AGENTS ||--|| WORKFLOWS : "materializes as"
   TENANTS ||--o{ WORKFLOWS : owns
   WORKFLOWS ||--o{ COMPILER_RUNS : compiles
-  WORKFLOWS ||--o{ WORKFLOW_VERSIONS : versions
+  WORKFLOWS ||--o{ WORKFLOW_VERSIONS : freezes
   COMPILER_RUNS ||--o| WORKFLOW_VERSIONS : produces
-  WORKFLOW_VERSIONS ||--o{ WORKFLOW_RUNS : executes
-  WORKFLOW_RUNS ||--o{ NODE_EXECUTIONS : contains
+  WORKFLOWS ||--o{ JOB_REQUISITIONS : "used by"
+
   TENANTS ||--o{ CANDIDATES : stores
-  CANDIDATES ||--o{ NODE_EXECUTIONS : "item of"
-  NODE_EXECUTIONS ||--o{ ARTIFACTS : produces
-  WORKFLOW_RUNS ||--o{ APPROVAL_CHECKPOINTS : creates
-  APPROVAL_CHECKPOINTS ||--o{ APPROVAL_MANIFESTS : freezes
-  ARTIFACTS ||--o{ APPROVAL_MANIFESTS : "approved version"
+  WORKFLOW_VERSIONS ||--o{ WORKFLOW_RUNS : executes
+  JOB_REQUISITIONS ||--o{ WORKFLOW_RUNS : contextualizes
+  WORKFLOW_RUNS ||--o{ RUN_ITEMS : splits
+  CANDIDATES ||--o{ RUN_ITEMS : "item of"
+  WORKFLOW_RUNS ||--o{ NODE_EXECUTIONS : contains
+  RUN_ITEMS ||--o{ NODE_EXECUTIONS : scopes
+
+  NODE_EXECUTIONS ||--o{ ARTIFACTS : renders
+  RUN_ITEMS ||--o{ APPROVAL_TASKS : gates
+  ARTIFACTS ||--o{ APPROVAL_TASKS : "reviewed version"
+  APPROVAL_TASKS ||--o{ APPROVAL_TASK_ASSIGNEES : "resolved to"
+  ARTIFACTS ||--o{ APPROVAL_MANIFESTS : "frozen version"
   APPROVAL_MANIFESTS ||--|| APPROVAL_MANIFEST_STATE : tracks
   NODE_EXECUTIONS ||--o{ TOOL_EXECUTION_LEDGER : records
   APPROVAL_MANIFESTS ||--o| TOOL_EXECUTION_LEDGER : authorizes
-  TENANTS ||--o{ OUTBOX_EVENTS : emits
-  TENANTS ||--o{ AUDIT_LOGS : records
-  TENANTS ||--|| TENANT_SETTINGS : configures
-  TENANTS ||--o{ USER_INVITATIONS : invites
-  TENANTS ||--o{ INSTALLED_AGENTS : installs
-  INSTALLED_AGENTS ||--|| WORKFLOWS : "materializes as"
-  INSTALLED_AGENTS ||--o{ ONBOARDING_ANSWERS : collects
 
-  CONNECTORS {
+  TENANTS ||--o{ OUTBOX_EVENTS : emits
+  TENANTS ||--o{ OUTBOX_DEAD_LETTERS : quarantines
+  TENANTS ||--o{ PROCESSED_EVENTS : deduplicates
+  TENANTS ||--o{ AUDIT_LOGS : records
+
+  TENANTS {
     uuid id PK
-    uuid tenant_id
-    string provider
-    string owner_type
-    uuid owner_user_id
-    string scopes
+    string name
+    string slug UK
     string status
-    timestamp token_expires_at
-  }
-  COMPILER_RUNS {
-    uuid id PK
-    uuid tenant_id
-    uuid workflow_id FK
-    string model_id
-    string prompt_version
-    string input_hash
-    string status
-  }
-  WORKFLOW_VERSIONS {
-    uuid id PK
-    uuid tenant_id
-    int workflow_version
-    string schema_version
-    jsonb graph_ir
-  }
-  WORKFLOW_RUNS {
-    uuid id PK
-    uuid tenant_id
-    uuid workflow_version_id FK
-    jsonb inputs
-    string status
-    string status_reason
-    jsonb budget_limit
-    jsonb budget_usage
-  }
-  CANDIDATES {
-    uuid id PK
-    uuid tenant_id
-    jsonb pii_vault
-    string cv_object_key
-    timestamp consent_recorded_at
-    string consent_source
-    string screening_status
-    string reason_code
-    timestamp erased_at
-  }
-  NODE_EXECUTIONS {
-    uuid id PK
-    uuid tenant_id
-    uuid run_id FK
-    string node_id
-    int item_index
-    uuid candidate_id FK
-    string status
-    int attempt
-    timestamp lease_expires_at
-  }
-  ARTIFACTS {
-    uuid id PK
-    uuid tenant_id
-    uuid node_execution_id FK
-    int version
-    jsonb content
-    string content_hash
-    uuid created_by
-  }
-  APPROVAL_MANIFESTS {
-    uuid manifest_id PK
-    uuid tenant_id
-    uuid checkpoint_id FK
-    uuid batch_id
-    uuid artifact_id FK
-    int artifact_version
-    string artifact_hash
-    string manifest_hash
-  }
-  APPROVAL_MANIFEST_STATE {
-    uuid manifest_id PK,FK
-    uuid tenant_id
-    string status
-    uuid consumed_by_ledger_id
-    timestamp consumed_at
-  }
-  TOOL_EXECUTION_LEDGER {
-    uuid id PK
-    uuid tenant_id
-    uuid run_id FK
-    string node_id
-    int item_index
-    string logical_operation_id
-    uuid manifest_id FK
-    string idempotency_key
-    string status
-    int dispatch_count
-    string external_reference_id
-  }
-  AUDIT_LOGS {
-    bigint seq PK
-    uuid tenant_id
-    uuid actor_id
-    string action
-    uuid subject_id
-    jsonb details_no_pii
-    string prev_hash
-    string row_hash
+    timestamp created_at
   }
   TENANT_SETTINGS {
-    uuid tenant_id PK
+    uuid tenant_id PK,FK
     string company_name
     jsonb allowed_link_domains
     int retention_months
@@ -373,20 +298,43 @@ erDiagram
     string dpa_version
     uuid dpa_accepted_by
     timestamp dpa_accepted_at
+    string default_approval_preset
+    string default_tier_preset
     jsonb extra
+  }
+  USERS {
+    uuid id PK
+    uuid tenant_id FK
+    string email
+    string role
+    string external_auth_id
+    string status
+    timestamp created_at
   }
   USER_INVITATIONS {
     uuid id PK
-    uuid tenant_id
+    uuid tenant_id FK
     string email
     string role
     string token_hash
     timestamp expires_at
     timestamp accepted_at
   }
+  CONNECTORS {
+    uuid id PK
+    uuid tenant_id FK
+    string provider
+    string owner_type
+    uuid owner_user_id
+    string scopes
+    string encrypted_token_blob
+    string encrypted_dek
+    string status
+    timestamp token_expires_at
+  }
   INSTALLED_AGENTS {
     uuid id PK
-    uuid tenant_id
+    uuid tenant_id FK
     string template_id
     string template_version
     uuid workflow_id FK
@@ -395,18 +343,289 @@ erDiagram
   }
   ONBOARDING_ANSWERS {
     uuid id PK
-    uuid tenant_id
+    uuid tenant_id FK
     uuid installed_agent_id FK
     string parameter_id
     jsonb value
     uuid answered_by
     timestamp answered_at
   }
+  DEPARTMENTS {
+    uuid id PK
+    uuid tenant_id FK
+    string name
+    uuid head_user_id FK
+  }
+  SCORING_POLICIES {
+    uuid tenant_id PK,FK
+    string policy_id PK
+    int version PK
+    string title
+    jsonb body
+    string status
+  }
+  APPROVAL_POLICIES {
+    uuid tenant_id PK,FK
+    string policy_id PK
+    int version PK
+    string purpose
+    string title
+    jsonb body
+    string status
+  }
+  JOB_REQUISITIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid department_id FK
+    uuid workflow_id FK
+    string title
+    uuid hiring_manager_id FK
+    string scoring_policy_id
+    int scoring_policy_version
+    string approval_preset
+    jsonb open_levels
+    int headcount
+    jsonb email_templates
+    string status
+  }
+  JOB_MEMBERS {
+    uuid job_id PK,FK
+    uuid user_id PK,FK
+    string relation PK
+    uuid tenant_id FK
+  }
+  JOB_POLICY_BINDINGS {
+    uuid job_id PK,FK
+    string policy_slot PK
+    uuid tenant_id FK
+    string approval_policy_id
+    int approval_policy_version
+  }
+  WORKFLOWS {
+    uuid id PK
+    uuid tenant_id FK
+    string pack
+    string name
+    string base_template_id
+    string base_version
+    jsonb patches
+    jsonb draft_resolved_graph
+    string draft_resolved_hash
+    uuid active_version_id
+    string status
+  }
+  COMPILER_RUNS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid workflow_id FK
+    string target_kind
+    string model_id
+    string prompt_version
+    string input_hash
+    jsonb coverage_report
+    string status
+  }
+  WORKFLOW_VERSIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid workflow_id FK
+    int workflow_version
+    string schema_version
+    string base_template_id
+    string base_version
+    jsonb patches
+    jsonb graph_ir
+    string resolved_hash
+    uuid published_by
+    timestamp published_at
+  }
+  CANDIDATES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid job_id FK
+    jsonb pii_vault
+    string cv_object_key
+    string redacted_text
+    bool ocr_used
+    bool needs_review
+    timestamp consent_recorded_at
+    string consent_source
+    bool manual_review_only
+    string screening_status
+    string reason_code
+    timestamp erased_at
+  }
+  WORKFLOW_RUNS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid workflow_version_id FK
+    uuid job_id FK
+    string mode
+    jsonb inputs
+    jsonb config_snapshot
+    string status
+    string status_reason
+    jsonb budget_limit
+    jsonb budget_usage
+    timestamp started_at
+    timestamp completed_at
+  }
+  RUN_ITEMS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid run_id FK
+    int item_index
+    uuid candidate_id FK
+    jsonb screening_result
+    string screening_result_hash
+    string tier
+    string route
+    string recommended_level
+    string status
+  }
+  NODE_EXECUTIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid run_id FK
+    uuid run_item_id FK
+    string node_id
+    int item_index
+    string status
+    int attempt
+    jsonb output
+    string error_code
+    timestamp lease_expires_at
+  }
+  ARTIFACTS {
+    uuid tenant_id PK,FK
+    uuid artifact_id PK
+    int version PK
+    uuid run_id FK
+    uuid node_execution_id FK
+    string artifact_type
+    jsonb content
+    string content_hash
+    jsonb untrusted_fields
+    string created_by
+    timestamp created_at
+  }
+  APPROVAL_TASKS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid batch_id
+    uuid run_id FK
+    uuid run_item_id FK
+    uuid job_id FK
+    string node_id
+    string policy_slot
+    string step_id
+    string purpose
+    string mode
+    int min_approvals
+    string policy_ref
+    string subject_hash
+    uuid artifact_id
+    int artifact_version
+    bool editable
+    int escalation_count
+    string status
+    timestamp due_at
+    uuid decided_by
+    timestamp decided_at
+    string comment
+  }
+  APPROVAL_TASK_ASSIGNEES {
+    uuid task_id PK,FK
+    uuid user_id PK,FK
+    uuid tenant_id FK
+    string source
+    string decision
+    timestamp decided_at
+  }
+  APPROVAL_MANIFESTS {
+    uuid manifest_id PK
+    uuid tenant_id FK
+    uuid batch_id
+    uuid run_id FK
+    uuid workflow_version_id FK
+    string node_id
+    int item_index
+    string capability
+    string capability_version
+    uuid connector_id
+    uuid artifact_id
+    int artifact_version
+    string artifact_hash
+    string approval_policy_id
+    int approval_policy_version
+    jsonb approval_task_ids
+    jsonb approver_ids
+    timestamp approved_at
+    timestamp expires_at
+    string manifest_hash
+  }
+  APPROVAL_MANIFEST_STATE {
+    uuid manifest_id PK,FK
+    uuid tenant_id FK
+    string status
+    uuid consumed_by_ledger_id
+    timestamp consumed_at
+  }
+  TOOL_EXECUTION_LEDGER {
+    uuid id PK
+    uuid tenant_id FK
+    uuid run_id FK
+    uuid node_execution_id FK
+    string node_id
+    int item_index
+    string logical_operation_id
+    uuid manifest_id FK
+    string idempotency_key UK
+    string status
+    int dispatch_count
+    string external_reference_id
+    timestamp last_dispatched_at
+  }
+  OUTBOX_EVENTS {
+    uuid event_id PK
+    uuid tenant_id FK
+    string aggregate_type
+    string aggregate_id
+    string event_type
+    jsonb payload
+    int retry_count
+    timestamp created_at
+    timestamp published_at
+  }
+  OUTBOX_DEAD_LETTERS {
+    uuid event_id PK
+    uuid tenant_id FK
+    string event_type
+    jsonb payload
+    string last_error
+    timestamp failed_at
+  }
+  PROCESSED_EVENTS {
+    string consumer PK
+    uuid event_id PK
+    uuid tenant_id FK
+    timestamp processed_at
+  }
+  AUDIT_LOGS {
+    bigint seq PK
+    uuid tenant_id FK
+    uuid actor_id
+    string action
+    string subject_type
+    uuid subject_id
+    jsonb details_no_pii
+    string prev_hash
+    string row_hash
+    timestamp created_at
+  }
 ```
 
-Các bảng cho tùy biến quy trình (`JOB_REQUISITIONS`, `DEPARTMENTS`, `JOB_MEMBERS`, `SCORING_POLICIES`, `APPROVAL_POLICIES`, `JOB_POLICY_BINDINGS`, `APPROVAL_TASKS`, `APPROVAL_TASK_ASSIGNEES`, `TENANT_WORKFLOWS`) được mô tả ở [DD-01 mục 15](docs/design/DD-01_tuy_bien_quy_trinh.md).
-
-Hai bảng kỹ thuật `OUTBOX_EVENTS(event_id, tenant_id, aggregate_id, event_type, payload, created_at, published_at)` và `PROCESSED_EVENTS(consumer, event_id, processed_at)` được mô tả ở mục 7.5.
+Các JSONB có cấu trúc trọng yếu trong ERD đều có JSON Schema kiểm chứng tĩnh trong `contracts/core/`: `WORKFLOW_VERSIONS.graph_ir` (`graph_ir/graph.schema.json`), `WORKFLOWS.patches` (`graph_ir/graph_patch.schema.json`), `SCORING_POLICIES.body` (`policy/scoring_policy.schema.json`), `APPROVAL_POLICIES.body` (`policy/approval_policy.schema.json`), `WORKFLOW_RUNS.config_snapshot` (`run/config_snapshot.schema.json`), `ARTIFACTS` (`approval/artifact.schema.json`), `APPROVAL_MANIFESTS` (`approval/manifest.schema.json`) và `OUTBOX_EVENTS` (`events/*.schema.json`).
 
 ### 5.4. Xác thực, Phân quyền & Chủ sở hữu Connector
 
@@ -756,11 +975,11 @@ Golden dataset: **30 SOP** ở cuối Phase 1, **50 SOP** ở Demo, **≥ 150 SO
 | **Hallucinated capability** | % node dùng capability không có trong registry | 0% (Validator chặn) |
 
 ### 6.6. CV Ingestion, OCR & Che PII (chạy trước khi tạo item)
-Mỗi file CV được xử lý thành một `CvDocument` trước khi vào `foreach`:
+Mỗi file CV được xử lý thành một `CvDocument` trước khi vào `foreach` (phân định module theo [ADR-014](docs/design/ADR-014_build_vs_reuse.md)):
 
 1. **Kiểm tra file:** MIME, dung lượng ≤ 10 MB, quét malware.
-2. **Trích text:** PyMuPDF. Nếu text layer rỗng hoặc dưới 200 ký tự (CV xuất từ Canva, bản scan), chuyển sang **OCR** (Tesseract `vie`). Nếu OCR có độ tin cậy thấp, đánh dấu `needs_review`.
-3. **Che PII (`pii_redactor`):** regex cho email/số điện thoại/link mạng xã hội, kèm NER cho họ tên/địa chỉ. Thay bằng token (`[[NAME_1]]`, `[[EMAIL_1]]`). Giá trị thật lưu trong `candidates.pii_vault` (mã hóa).
+2. **Trích text giữ bố cục (`DocumentExtractor`):** dùng **`Docling`** (hoặc `PyMuPDF4LLM` cho PDF text chuẩn) để giữ thứ tự cột của CV 2 cột. Nếu text hợp lệ dưới 200 ký tự hoặc lỗi bảng mã font (CV xuất từ Canva, bản scan), chuyển sang **Cloud Document OCR có DPA doanh nghiệp** (Google Cloud Document AI / Azure Document Intelligence; `Tesseract vie` làm fallback offline). Nếu độ tin cậy thấp, đánh dấu `needs_review`.
+3. **Che PII (`PiiRedactor`):** dùng khung **`Microsoft Presidio`** kết hợp custom regex (email, SĐT Việt Nam, CCCD, link mạng xã hội) và model NER tiếng Việt chạy CPU nội bộ (ONNX) cho họ tên/địa chỉ. Thay bằng token (`[[NAME_1]]`, `[[EMAIL_1]]`). Giá trị thật mã hóa lưu trong `candidates.pii_vault`.
 4. **Tạo bản ghi `candidates`:** lưu `consent_recorded_at` / `consent_source`. CV không có consent hợp lệ sẽ **không được tạo item** (mục 9.5).
 5. **Output:** `CvDocument { candidate_id, file_ref, redacted_text, ocr_used, needs_review }`.
 
@@ -867,7 +1086,7 @@ CREATE UNIQUE INDEX uniq_idempotency_key ON tool_execution_ledger (idempotency_k
 3. HR sửa một dòng trong Batch Approval thì tạo `artifacts(version = n+1)`. Phiên bản cũ được giữ nguyên.
 4. Khi duyệt, manifest trỏ tới **đúng `artifact_id + version`** mà HR đang xem.
 
-**Bảng `approval_manifests`** (bất biến): `manifest_id`, `tenant_id`, `batch_id` (null nếu duyệt đơn), `checkpoint_id`, `run_id`, `workflow_version_id`, `node_id`, `item_index`, `capability`, `capability_version`, `connector_id`, `artifact_id`, `artifact_version`, `artifact_hash` (= `sha256(canonical_json(RenderedEmail))`, canonical JSON gồm sắp xếp key và chuẩn hóa Unicode NFC), `policy_version`, `approver_id`, `approved_at`, `expires_at`, `manifest_hash`.
+**Bảng `approval_manifests`** (bất biến, schema: `contracts/core/approval/manifest.schema.json`, kiểm tra bằng luật `M01–M03`): `manifest_id`, `tenant_id`, `batch_id` (null nếu duyệt đơn), `run_id`, `workflow_version_id`, `node_id`, `item_index`, `capability`, `capability_version`, `connector_id`, `artifact_id`, `artifact_version`, `artifact_hash` (= `sha256(canonical_json(artifact.content))` theo `contracts/core/approval/artifact.schema.json`, canonical JSON gồm sắp xếp key và chuẩn hóa Unicode NFC), `approval_policy` (`{id, version}`), `approval_task_ids` (danh sách mọi bước `APPROVAL_TASKS` đã duyệt cho đúng version đó), `approver_ids`, `approved_at`, `expires_at`, `manifest_hash`.
 
 **Bảng `approval_manifest_state`:** `(manifest_id, tenant_id, status, consumed_by_ledger_id, consumed_at)`. Consume trong T1:
 
@@ -886,9 +1105,9 @@ WHERE manifest_id = $manifest_id
 Policy Engine **luôn tính lại hash từ chính payload sắp được gửi** (load từ `artifacts` theo `artifact_id + version` trong manifest), không bao giờ tin hash do client gửi lên. Manifest mất hiệu lực khi có thay đổi ở: người nhận, nội dung, file đính kèm, connector, capability version hoặc policy version.
 
 ### 7.5. Transactional Outbox
-* Bảng `outbox_events(event_id, tenant_id, aggregate_id, event_type, payload, created_at, published_at)` được ghi trong cùng transaction với thay đổi nghiệp vụ.
-* **Publisher** chạy trong tiến trình `worker`, polling mỗi 1 giây, giữ thứ tự `created_at` trong cùng `aggregate_id`.
-* Consumer chống trùng bằng `processed_events(consumer, event_id, processed_at)`. Event đã publish được giữ 7 ngày. Event lỗi quá 5 lần chuyển vào DLQ (bảng `outbox_dead_letters`).
+* Bảng `outbox_events(event_id, tenant_id, aggregate_type, aggregate_id, event_type, payload, retry_count, created_at, published_at)` được ghi trong cùng transaction với thay đổi nghiệp vụ. Schema của envelope và 4 sự kiện cốt lõi (`workflow.published`, `run.created`, `checkpoint.created`, `operation.unknown`) nằm tại `contracts/core/events/*.schema.json` (luật `E01–E02`).
+* **Publisher** chạy trong tiến trình `worker` (kết hợp `LISTEN/NOTIFY` và quét định kỳ), giữ thứ tự `created_at` trong cùng `aggregate_id`.
+* Consumer chống trùng bằng `processed_events(consumer, event_id, tenant_id, processed_at)`. Event đã publish được giữ 7 ngày. Event lỗi quá 5 lần chuyển vào DLQ (bảng `outbox_dead_letters`).
 
 ### 7.6. Sequence Diagram
 
@@ -1066,6 +1285,7 @@ Lưu độc lập `capability_version`, `adapter_version`, `provider_api_version
 | **011** | Policy-as-data: graph mẫu ổn định, khác biệt giữa công ty nằm trong Scoring/Approval Policy có schema, version, validator | Compiler sinh graph riêng cho từng công ty | Một graph được kiểm thử kỹ dùng cho mọi tenant; policy hiển thị thành form, LLM sinh được mà vẫn bị validator chặn | Nhu cầu ngoài khả năng biểu diễn của policy phải sửa graph (ADR-013) |
 | **012** | Tách tier (tên nhóm do công ty đặt) khỏi route (tập cố định của pack, dùng để rẽ nhánh) | Rẽ nhánh theo tên tier | Số nhóm tùy ý mà graph không đổi; `switch` kiểm tra phủ đủ nhánh tĩnh được | Thêm một tầng ánh xạ cần giải thích cho người dùng |
 | **013** | Workflow của tenant = mẫu (có version) + patch; node id của mẫu là hợp đồng công khai | Sao chép rồi sửa graph (fork) | Nâng cấp mẫu vẫn áp lại được thay đổi của tenant; diff nhỏ, dễ duyệt | Phải viết hàm áp patch, xử lý xung đột khi rebase; người viết mẫu phải giữ ổn định node id |
+| **014** | Tự xây 100% lõi an toàn & biên dịch (Validator, Policy/Patch, `scoring_policy_evaluate`, Ledger/Manifest, State Machine); tái sử dụng module mở chạy nội bộ (`Docling`, `Microsoft Presidio` + VN NER ONNX, `PgQueuer`/`Procrastinate`, `elkjs`, TanStack Table) và Managed API sau ranh giới PII ([ADR-014](docs/design/ADR-014_build_vs_reuse.md)) | Tự viết toàn bộ PDF parser, khung PII, worker pool, OIDC, layout đồ thị; hoặc dùng trọn gói LangGraph/n8n | Tiết kiệm ~4–5 tuần cho đội 2–3 người, giảm mạnh rủi ro R6/R8/R10 mà vẫn giữ tuyệt đối các bất biến an toàn và 0 PII gửi tới LLM | Image worker nặng thêm (~500 MB cho Docling/ONNX); phải bọc mọi thư viện ngoài sau Protocol/Adapter và liệt kê Cloud OCR trong DPA |
 
 ---
 
@@ -1119,8 +1339,8 @@ Chứng minh 3 năng lực khác biệt: **(1) Reverse Onboarding**, **(2) Appro
 
 ### 13.2. In scope & Out of scope
 * **In scope:**
-  * Compiler: SOP tiếng Việt → Graph IR, Requirement Resolution, Static Validator.
-  * Node: `trigger`, `llm_task`, `condition`, `foreach`, `human_approval`, `tool_call`.
+  * Compiler: SOP/JD tiếng Việt → Policy & Graph IR/Patch, Requirement Resolution, Báo cáo độ phủ SOP, Static Validator.
+  * Node: `trigger`, `llm_task`, `condition`, `switch`, `foreach`, `human_approval` (`decision` & `content`), `tool_call`.
   * Ingestion: trích text, OCR fallback, che PII.
   * Runtime: State Machine, Ledger + partial unique index, Artifact có version, Manifest gắn `ledger_id`, Reconciler.
   * Gmail (*Testing mode*), upload CV PDF; Calendar free/busy (tùy chọn).

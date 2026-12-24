@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_01j8k2a010",
+  "event_type": "run.created",
+  "tenant_id": "tnt_abc_corp",
+  "aggregate_type": "workflow_run",
+  "aggregate_id": "run_01j8k2a001",
+  "occurred_at": "2026-12-24T08:45:00Z",
+  "trace_id": "trc_01j8k2a000",
+  "payload": {
+    "run_id": "run_01j8k2a001",
+    "workflow_version_id": "wfv_01j8k1z006",
+    "job_id": "job_backend_2026_014",
+    "mode": "live",
+    "item_count": 10,
+    "budget_limit": {
+      "llm_calls": 40,
+      "tokens": 140000,
+      "cost_usd": 0.12,
+      "max_execution_time_ms": 3600000
+    },
+    "created_by": "usr_11c0"
+  }
+}

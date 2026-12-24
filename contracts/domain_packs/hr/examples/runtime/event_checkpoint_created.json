@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_01j8k2q005",
+  "event_type": "checkpoint.created",
+  "tenant_id": "tnt_abc_corp",
+  "aggregate_type": "approval_task",
+  "aggregate_id": "tsk_01j8k2q001",
+  "occurred_at": "2026-12-24T08:55:00Z",
+  "trace_id": "trc_01j8k2a000",
+  "payload": {
+    "task_id": "tsk_01j8k2q001",
+    "batch_id": "bat_01j8k2m1a0",
+    "run_id": "run_01j8k2a001",
+    "run_item_id": "rit_01j8k2b000",
+    "job_id": "job_backend_2026_014",
+    "node_id": "hr_approve_email",
+    "policy_slot": "hr_approve_email",
+    "step_id": "recruiter_review",
+    "purpose": "content",
+    "approval_mode": "batch",
+    "artifact": {
+      "artifact_id": "art_01j8k2p001",
+      "version": 1
+    },
+    "assignee_user_ids": [
+      "usr_11c0"
+    ],
+    "due_at": "2026-12-25T08:55:00Z"
+  }
+}

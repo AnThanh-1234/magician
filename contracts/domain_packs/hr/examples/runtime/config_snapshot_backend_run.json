@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.6",
+  "workflow_id": "wf_hr_screening",
+  "workflow_version_id": "wfv_01j8k1z006",
+  "workflow_version": 6,
+  "resolved_hash": "5fea62ef2445e947f1a7d1c1c3f68d82562be2a3ed3789cccece85df0d285ed3",
+  "job_id": "job_backend_2026_014",
+  "job_context": {
+    "job_id": "job_backend_2026_014",
+    "title": "Backend Developer (Python)",
+    "department_id": "dep_engineering",
+    "open_levels": [
+      "junior",
+      "middle"
+    ],
+    "scoring_policy": {
+      "id": "sp_backend_developer",
+      "version": 1
+    }
+  },
+  "scoring_policy": {
+    "id": "sp_backend_developer",
+    "version": 1
+  },
+  "approval_policies": {
+    "shortlist_review": {
+      "id": "ap_hm_decides",
+      "version": 1
+    },
+    "hr_approve_email": {
+      "id": "ap_recruiter_sends",
+      "version": 1
+    }
+  },
+  "email_templates": {
+    "invite": "invite_email_template_v2"
+  },
+  "tenant_variables": {
+    "company_name": "Công ty ABC"
+  }
+}

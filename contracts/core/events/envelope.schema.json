@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/events/envelope.schema.json",
+  "title": "Outbox Event Envelope",
+  "description": "Khung bao chuẩn cho mọi sự kiện trong bảng OUTBOX_EVENTS (SAD 7.5, 9.6). Không chứa PII trực tiếp.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "tenant_id",
+    "aggregate_type",
+    "aggregate_id",
+    "occurred_at",
+    "trace_id",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "#/$defs/schema_version"
+    },
+    "event_id": {
+      "$ref": "#/$defs/non_empty_id"
+    },
+    "event_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/non_empty_id"
+    },
+    "aggregate_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "aggregate_id": {
+      "$ref": "#/$defs/non_empty_id"
+    },
+    "occurred_at": {
+      "$ref": "#/$defs/iso_datetime"
+    },
+    "trace_id": {
+      "$ref": "#/$defs/non_empty_id"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "non_empty_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "iso_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "budget_counter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "llm_calls",
+        "tokens",
+        "cost_usd",
+        "max_execution_time_ms"
+      ],
+      "properties": {
+        "llm_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_execution_time_ms": {
+          "type": "integer",
+          "minimum": 1000
+        }
+      }
+    }
+  }
+}

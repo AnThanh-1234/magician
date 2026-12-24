@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_01j8k2t099",
+  "event_type": "operation.unknown",
+  "tenant_id": "tnt_abc_corp",
+  "aggregate_type": "tool_execution_ledger",
+  "aggregate_id": "ldg_01j8k2s001",
+  "occurred_at": "2026-12-24T09:02:15Z",
+  "trace_id": "trc_01j8k2a000",
+  "payload": {
+    "ledger_id": "ldg_01j8k2s001",
+    "run_id": "run_01j8k2a001",
+    "node_id": "send_email",
+    "item_index": 0,
+    "logical_operation_id": "op_send_invite_v1",
+    "capability": "email.send",
+    "connector_id": "con_gmail_tuyendung",
+    "idempotency_key": "8f29e0410b9e70e5b47c18c5d9170a8d7e5c3b1f09a4e6b2d8c1f3a5e7b9d012",
+    "dispatch_count": 1,
+    "lease_expired_at": "2026-12-24T09:02:10Z",
+    "reason": "LEASE_EXPIRED_AFTER_DISPATCH"
+  }
+}

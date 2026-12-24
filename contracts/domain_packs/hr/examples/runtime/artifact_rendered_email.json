@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_01j8k2p001",
+  "tenant_id": "tnt_abc_corp",
+  "run_id": "run_01j8k2a001",
+  "node_execution_id": "nex_01j8k2n009",
+  "item_index": 0,
+  "artifact_type": "RenderedEmail",
+  "version": 2,
+  "content": {
+    "to": [
+      "ungvien.an@example.vn"
+    ],
+    "subject": "Thư mời phỏng vấn — Backend Developer (Python) tại Công ty ABC",
+    "body": "Chào Nguyễn Văn An,\n\nChúng tôi ấn tượng với kinh nghiệm 2 năm phát triển dịch vụ FastAPI và PostgreSQL của bạn. Mời bạn tham dự buổi phỏng vấn vị trí Backend Developer (Python)."
+  },
+  "content_hash": "sha256:4a2aaa1bbef7e14eeb4cec8c769fb4c0f8762a3d8f40cb9d50cfbe2ce79fd522",
+  "untrusted_fields": [
+    "/body"
+  ],
+  "created_by": "usr_11c0",
+  "created_at": "2026-12-24T08:58:00Z"
+}

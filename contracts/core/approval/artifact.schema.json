@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/approval/artifact.schema.json",
+  "title": "Versioned Artifact",
+  "description": "Nội dung cụ thể đã render (ví dụ RenderedEmail) có gắn version bất biến để người dùng duyệt và chống TOCTOU (SAD 5.3, 7.3, ADR-009).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_id",
+    "tenant_id",
+    "run_id",
+    "node_execution_id",
+    "artifact_type",
+    "version",
+    "content",
+    "content_hash",
+    "created_by",
+    "created_at"
+  ],
+  "properties": {
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "node_execution_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "item_index": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifact_type": {
+      "description": "Tên kiểu dữ liệu đã đăng ký trong pack (ví dụ RenderedEmail). Validator đối chiếu content với schema của kiểu này.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "content": {
+      "type": "object"
+    },
+    "content_hash": {
+      "description": "sha256(canonical_json(content)), dùng chuẩn hóa Unicode NFC và sắp xếp key.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "untrusted_fields": {
+      "description": "Danh sách JSON Pointer tới các trường chứa dữ liệu có nguồn gốc untrusted (ví dụ trích từ CV) để UI tô sáng khi duyệt (SAD 9.3).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(/([^/~]|~0|~1)*)+$"
+      }
+    },
+    "created_by": {
+      "description": "'system' cho bản v1 do worker render, hoặc user id (usr_...) cho các bản chỉnh sửa v2+.",
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

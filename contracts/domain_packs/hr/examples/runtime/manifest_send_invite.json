@@ -1,0 +1,28 @@
+{
+  "manifest_id": "mnf_01j8k2r4x9",
+  "tenant_id": "tnt_abc_corp",
+  "batch_id": "bat_01j8k2m1a0",
+  "run_id": "run_01j8k2a001",
+  "workflow_version_id": "wfv_01j8k1z006",
+  "node_id": "send_email",
+  "item_index": 0,
+  "capability": "email.send",
+  "capability_version": "1.0",
+  "connector_id": "con_gmail_tuyendung",
+  "artifact_id": "art_01j8k2p001",
+  "artifact_version": 2,
+  "artifact_hash": "sha256:4a2aaa1bbef7e14eeb4cec8c769fb4c0f8762a3d8f40cb9d50cfbe2ce79fd522",
+  "approval_policy": {
+    "id": "ap_recruiter_sends",
+    "version": 1
+  },
+  "approval_task_ids": [
+    "tsk_01j8k2q001"
+  ],
+  "approver_ids": [
+    "usr_11c0"
+  ],
+  "approved_at": "2026-12-24T09:00:00Z",
+  "expires_at": "2026-12-25T09:00:00Z",
+  "manifest_hash": "sha256:a6155d8cb8779a9914e7a485604f149d8b02630cb956b385cfa0848aa3ab390d"
+}

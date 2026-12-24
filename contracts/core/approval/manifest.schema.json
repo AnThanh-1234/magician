@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/approval/manifest.schema.json",
+  "title": "Approval Manifest",
+  "description": "Bản ghi phê duyệt bất biến đóng băng đúng artifact_id + version, capability, connector và danh sách approval task đã hoàn tất cho một item (SAD 7.3, 7.4, DD-01 8.5, 15).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_id",
+    "tenant_id",
+    "batch_id",
+    "run_id",
+    "workflow_version_id",
+    "node_id",
+    "item_index",
+    "capability",
+    "capability_version",
+    "connector_id",
+    "artifact_id",
+    "artifact_version",
+    "artifact_hash",
+    "approval_policy",
+    "approval_task_ids",
+    "approver_ids",
+    "approved_at",
+    "expires_at",
+    "manifest_hash"
+  ],
+  "properties": {
+    "manifest_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_id": {
+      "description": "Mã lô Batch Approval; null nếu duyệt đơn lẻ.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_version_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "item_index": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "capability_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "connector_id": {
+      "description": "Connector đã được ủy quyền thực thi; null nếu capability không dùng connector ngoài.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "artifact_hash": {
+      "description": "sha256(canonical_json(artifact.content)); Policy Engine tính lại tại bước T1 trước khi gọi adapter.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "approval_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ap_[a-z0-9_]+$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "approval_task_ids": {
+      "description": "Danh sách đầy đủ các APPROVAL_TASKS (purpose=content) đã hoàn tất cho đúng artifact_version này (DD-01 8.5).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "approver_ids": {
+      "description": "Danh sách user id đã phê duyệt qua các bước của policy.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^usr_[a-z0-9]+$"
+      }
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "manifest_hash": {
+      "description": "sha256(canonical_json(manifest không gồm manifest_hash)).",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

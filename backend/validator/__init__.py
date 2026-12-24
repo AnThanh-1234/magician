@@ -7,6 +7,7 @@ from .bindings import validate_job
 from .patches import PatchResult, apply_patches, graph_hash
 from .policies import validate_approval_policy, validate_approval_preset, validate_scoring_policy, validate_tier_preset
 from .registry import ContractError, Registry, default_registry, load_registry
+from .runtime import canonical_sha256, validate_artifact, validate_config_snapshot, validate_event, validate_manifest
 from .templates import validate_template
 from .validate import Issue, validate_graph
 
@@ -16,13 +17,18 @@ __all__ = [
     "PatchResult",
     "Registry",
     "apply_patches",
+    "canonical_sha256",
     "default_registry",
     "graph_hash",
     "load_registry",
     "validate_approval_policy",
     "validate_approval_preset",
+    "validate_artifact",
+    "validate_config_snapshot",
+    "validate_event",
     "validate_graph",
     "validate_job",
+    "validate_manifest",
     "validate_scoring_policy",
     "validate_template",
     "validate_tier_preset",

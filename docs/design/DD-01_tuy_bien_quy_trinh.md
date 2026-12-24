@@ -683,9 +683,9 @@ Khi mẫu lên version mới, hệ thống **đề xuất**, không tự áp d�
 2. **Editor trực quan (Track F, sau demo):** kéo thả, nhưng bên dưới vẫn lưu thành patch.
 3. **Màn hình duyệt thay đổi:** graph trước/sau, node mới tô màu, danh sách luật validator đã qua. Chỉ `workflow_editor` được publish.
 
-### 12.7. Lưu trữ
-* Bảng `TENANT_WORKFLOWS`: `base_template_id`, `base_version`, `patches JSONB`, `resolved_graph JSONB` (cache), `resolved_hash`, `status`.
-* Khi publish, `resolved_graph` được ghim vào `WORKFLOW_VERSIONS` như hiện nay. Runtime chỉ đọc graph đã resolve, không cần biết patch.
+### 12.7. Lưu trữ (đã hợp nhất vào ERD chính ở SAD mục 5.3)
+* Trong ERD hợp nhất ([README.md mục 5.3](../../README.md#53-mô-hình-dữ-liệu-cốt-lõi--erd-hợp-nhất-v16)), khái niệm `TENANT_WORKFLOWS` được gộp trực tiếp vào bảng `WORKFLOWS`: lưu `base_template_id`, `base_version`, `patches JSONB`, `draft_resolved_graph JSONB` (cache), `draft_resolved_hash`, `status`.
+* Khi publish, graph đã resolve cùng `base_template_id`, `base_version`, `patches` và `resolved_hash` được đóng băng vào `WORKFLOW_VERSIONS`. Runtime chỉ đọc graph đã resolve, không cần biết patch.
 
 ### 12.8. Phạm vi demo
 | Làm cho demo | Để sau demo |
@@ -722,7 +722,9 @@ Cùng một graph mẫu xử lý được cả ba công ty, nên mục tiêu 1 (
 
 ---
 
-## 15. Thay đổi mô hình dữ liệu
+## 15. Thay đổi mô hình dữ liệu (đã hợp nhất vào SAD mục 5.3)
+
+> **Nguồn sự thật duy nhất:** Toàn bộ các bảng dưới đây đã được hợp nhất vào sơ đồ ERD tổng thể tại [README.md mục 5.3](../../README.md#53-mô-hình-dữ-liệu-cốt-lõi--erd-hợp-nhất-v16) (trong đó `TENANT_WORKFLOWS` được gộp vào `WORKFLOWS`, `APPROVAL_TASKS` thay thế hoàn toàn `APPROVAL_CHECKPOINTS` cũ của v1.5, và `ARTIFACTS` dùng khóa chính tổ hợp `(tenant_id, artifact_id, version)`). Sơ đồ dưới đây giữ lại góc nhìn tập trung riêng vào cụm bảng Policy & Job Requisition:
 
 ```mermaid
 erDiagram
