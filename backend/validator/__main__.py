@@ -14,15 +14,19 @@ from pathlib import Path
 from typing import Any
 
 from .bindings import is_job, validate_job
+from .learned_rules import is_learned_rule, validate_learned_rule
+from .org_agents import is_org_hierarchy, is_scoped_agent, validate_org_hierarchy, validate_scoped_agent
 from .patches import apply_patches, is_patch
 from .policies import validate_approval_policy, validate_approval_preset, validate_scoring_policy, validate_tier_preset
 from .registry import Registry, load_registry
 from .runtime import (
     is_artifact,
+    is_byok_config,
     is_config_snapshot,
     is_event,
     is_manifest,
     validate_artifact,
+    validate_byok_config,
     validate_config_snapshot,
     validate_event,
     validate_manifest,
@@ -42,6 +46,14 @@ def detect(doc: Any) -> tuple[str, Callable[[Any, Registry], list[Issue]]]:
         return "graph patch", _patch
     if is_job(doc):
         return "job", validate_job
+    if is_learned_rule(doc):
+        return "learned rule", validate_learned_rule
+    if is_org_hierarchy(doc):
+        return "org hierarchy", validate_org_hierarchy
+    if is_scoped_agent(doc):
+        return "scoped agent", validate_scoped_agent
+    if is_byok_config(doc):
+        return "byok config", validate_byok_config
     if is_artifact(doc):
         return "artifact", validate_artifact
     if is_manifest(doc):

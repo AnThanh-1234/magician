@@ -221,7 +221,10 @@
               "required": true,
               "provider": {
                 "enum": [
-                  "google"
+                  "google",
+                  "messaging",
+                  "microsoft",
+                  "webhook_mcp"
                 ]
               },
               "capabilities": {

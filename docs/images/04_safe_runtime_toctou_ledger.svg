@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  </defs>
+  <rect width="1280" height="760" fill="#F8FAFC"/>
+  <rect width="1280" height="760" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="68" fill="#0F172A"/>
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700"
+        fill="#FFFFFF">Hình 04. Luồng Thực thi An toàn, Chống TOCTOU &amp; Đối soát Crash-Safe (T1 → Call → T2)</text>
+  <text x="28" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12.5"
+        fill="#94A3B8">Mọi thao tác gửi ra ngoài bắt buộc qua duyệt nội dung gắn hash phiên bản và Sổ cái Ledger chống gửi trùng ngay lúc INSERT</text>
+  <text x="1256" y="42" text-anchor="end" font-family="Consolas, monospace"
+        font-size="11.5" fill="#64748B">SAD v2.0 · 3 Docs · 6 Diagrams</text>
+  <rect x="28" y="94" width="1224" height="212" rx="14" fill="#EFF6FF" fill-opacity="0.68" stroke="#2563EB" stroke-width="2"/>
+  <text x="46" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#1E3A8A">Giai đoạn A: Sàng lọc Từng Ứng viên trong <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">foreach</tspan> (Concurrency = 15, Cô lập lỗi từng Item)</text>
+  <rect x="1128" y="83" width="108" height="21" rx="10.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="1182.0" y="97.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#1E3A8A">Per-Item Flow</text>
+  <rect x="48" y="140" width="210" height="144" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="48" y="140" width="210" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="61" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">1. parse_cv (Haiku 5.5)</text>
+  <text x="61" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Đọc <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">item.cv.redacted_text</tspan></text>
+  <text x="61" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Trích <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">CandidateProfile</tspan></text>
+  <text x="61" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="184" lengthAdjust="spacingAndGlyphs">(kỹ năng, kinh nghiệm, học vấn)</text>
+  <text x="61" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Không thấy họ tên/SĐT/email</text>
+  <rect x="282" y="140" width="235" height="144" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="282" y="140" width="235" height="5.5" rx="3" fill="#059669"/>
+  <text x="295" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">2. score_cv + post_process</text>
+  <rect x="439" y="130" width="68" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="473.0" y="143.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">Tất định</text>
+  <text x="295" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">LLM chỉ xếp mức + trích dẫn</text>
+  <text x="295" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">evidence_quote</tspan> từ CV;</text>
+  <text x="295" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">scoring_policy_evaluate</tspan> kiểm</text>
+  <text x="295" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">chuỗi con &amp; tính điểm/tier/route</text>
+  <rect x="541" y="140" width="215" height="144" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="541" y="140" width="215" height="5.5" rx="3" fill="#0D9488"/>
+  <text x="554" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#134E4A" textLength="189" lengthAdjust="spacingAndGlyphs">3. switch + shortlist_review</text>
+  <text x="554" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Rẽ nhánh theo enum <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">route</tspan>:</text>
+  <text x="554" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">advance | review | manual</tspan></text>
+  <text x="554" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">→ HM của đúng Job duyệt</text>
+  <text x="554" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">hold</tspan> → Pool · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">reject</tspan> → Loại</text>
+  <rect x="780" y="140" width="215" height="144" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="780" y="140" width="215" height="5.5" rx="3" fill="#7C3AED"/>
+  <text x="793" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#4C1D95" textLength="189" lengthAdjust="spacingAndGlyphs">4. draft_email + Render PII</text>
+  <text x="793" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">LLM sinh <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">EmailTemplate</tspan></text>
+  <text x="793" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">chứa <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">{{candidate_name}}</tspan>;</text>
+  <text x="793" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Worker nội bộ lấy <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">pii_vault</tspan></text>
+  <text x="793" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">render <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ARTIFACTS (v1)</tspan></text>
+  <rect x="1019" y="140" width="213" height="144" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1019" y="140" width="213" height="5.5" rx="3" fill="#D97706"/>
+  <text x="1032" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">5. Batch Approval</text>
+  <rect x="1122" y="130" width="100" height="19" rx="9.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+  <text x="1172.0" y="143.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#78350F">TOCTOU Freeze</text>
+  <text x="1032" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">HR xem bảng email đã render,</text>
+  <text x="1032" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">tô sáng vùng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">untrusted</tspan>;</text>
+  <text x="1032" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Sửa dòng → tạo <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">version = v2</tspan></text>
+  <text x="1032" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Duyệt → đóng băng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">MANIFEST</tspan></text>
+  <polyline points="258,212 282,212" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <polyline points="517,212 541,212" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="756,212 780,212" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="995,212 1019,212" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+  <rect x="28" y="336" width="815" height="394" rx="14" fill="#ECFDF5" fill-opacity="0.68" stroke="#059669" stroke-width="2"/>
+  <text x="46" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#064E3B">Giai đoạn B: Giao thức Ghi 2 Pha Không Giữ DB Transaction Khi Gọi API Ngoài</text>
+  <rect x="712" y="325" width="115" height="21" rx="10.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.4"/>
+  <text x="769.5" y="339.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#064E3B">Zero Duplicate</text>
+  <rect x="48" y="384" width="242" height="170" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="48" y="384" width="242" height="5.5" rx="3" fill="#059669"/>
+  <text x="61" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Pha T1 (DB Transaction #1)</text>
+  <rect x="180" y="374" width="100" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="230.0" y="387.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">BEGIN..COMMIT</text>
+  <text x="61" y="429" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">1. Load <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ARTIFACTS(id, v2)</tspan></text>
+  <text x="61" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">2. Tính lại canonical SHA-256,</text>
+  <text x="61" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">   so khớp <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">manifest.artifact_hash</tspan></text>
+  <text x="61" y="480" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">3. Kiểm tra hạn, connector, policy</text>
+  <text x="61" y="497" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">4. <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">INSERT ledger (DISPATCHING)</tspan></text>
+  <text x="61" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">   (Unique Index chặn dòng thứ 2!)</text>
+  <text x="61" y="531" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">5. Consume <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">manifest_state</tspan> · COMMIT</text>
+  <rect x="318" y="384" width="232" height="170" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="318" y="384" width="232" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="331" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">External Call (Ngoài DB Tx)</text>
+  <rect x="459" y="374" width="81" height="19" rx="9.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="499.5" y="387.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E3A8A">No DB Lock</text>
+  <text x="331" y="429" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Gọi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">GmailAdapter.send()</tspan></text>
+  <text x="331" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Đặt header chuẩn RFC 5322:</text>
+  <text x="331" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Message-ID:</tspan></text>
+  <text x="331" y="480" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">&lt;{idempotency_key}@domain&gt;</tspan></text>
+  <text x="331" y="497" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">(Calendar: đặt <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">event.id</tspan>)</text>
+  <text x="331" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Timeout 15s + Circuit Breaker</text>
+  <rect x="578" y="384" width="244" height="170" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="578" y="384" width="244" height="5.5" rx="3" fill="#059669"/>
+  <text x="591" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Pha T2 (DB Transaction #2)</text>
+  <rect x="712" y="374" width="100" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="762.0" y="387.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">BEGIN..COMMIT</text>
+  <text x="591" y="429" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">200 OK</tspan> → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ledger = SUCCEEDED</tspan>,</text>
+  <text x="591" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  lưu <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">external_reference_id</tspan>,</text>
+  <text x="591" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">NODE_EXECUTIONS = SUCCEEDED</tspan></text>
+  <text x="591" y="480" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Lỗi tạm thời (429/5xx)</tspan> →</text>
+  <text x="591" y="497" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">RETRY_WAIT</tspan> trên <tspan font-weight="700" fill="#0F172A">cùng</tspan> <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ledger_id</tspan></text>
+  <text x="591" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Lỗi cứng (4xx)</tspan> → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">FAILED</tspan></text>
+  <rect x="48" y="578" width="774" height="132" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="48" y="578" width="774" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="61" y="603" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">Chốt chặn chống TOCTOU (QS-02 &amp; QS-14)</text>
+  <rect x="718" y="568" width="94" height="19" rx="9.5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+  <text x="765.0" y="581.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#881337">100% Blocked</text>
+  <text x="61" y="623" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="748" lengthAdjust="spacingAndGlyphs">• Nếu ai đó sửa lén bảng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ARTIFACTS</tspan> sau khi duyệt (ví dụ đổi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">to: hacker@evil.com</tspan>), bước T1 tính lại SHA-256 sẽ thấy lệch <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">artifact_hash</tspan></text>
+  <text x="61" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  → <tspan font-weight="700" fill="#0F172A">Chặn thực thi 100%</tspan>, vô hiệu hóa Manifest, ghi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">AUDIT_LOGS</tspan> append-only và yêu cầu phê duyệt lại.</text>
+  <text x="61" y="657" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Nếu quy trình có 2 bước duyệt nội dung (HR → HM) mà HR sửa tạo <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">v2</tspan>, phê duyệt ở <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">v1</tspan> tự chuyển <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">SUPERSEDED</tspan>.</text>
+  <polyline points="1125,284 1125,318 168,318 168,384" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <rect x="586.0" y="304.5" width="108" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#D97706" stroke-width="1"/>
+  <text x="640" y="317" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#D97706">Manifest hợp lệ</text>
+  <polyline points="290,468 318,468" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="550,468 578,468" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <rect x="866" y="336" width="386" height="394" rx="14" fill="#FFF1F2" fill-opacity="0.68" stroke="#E11D48" stroke-width="2"/>
+  <text x="884" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#881337">Giai đoạn C: Xử lý Worker Sập (Reconciler)</text>
+  <rect x="1121" y="325" width="115" height="21" rx="10.5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.4"/>
+  <text x="1178.5" y="339.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#881337">Crash Recovery</text>
+  <rect x="886" y="384" width="346" height="150" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="886" y="384" width="346" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="899" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">1. Phát hiện Sập Giữa Call &amp; T2</text>
+  <text x="899" y="429" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Worker bị kill ngay sau khi gửi Gmail</text>
+  <text x="899" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">→ Dòng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DISPATCHING</tspan> quá hạn lease 60s</text>
+  <text x="899" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">→ Chuyển <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">UNKNOWN</tspan> + phát sự kiện</text>
+  <text x="899" y="480" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">operation.unknown</tspan> cảnh báo Operator</text>
+  <text x="899" y="497" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">→ Các ứng viên khác vẫn chạy bình thường!</text>
+  <rect x="886" y="554" width="346" height="156" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="886" y="554" width="346" height="5.5" rx="3" fill="#D97706"/>
+  <text x="899" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">2. Đối soát ở Mốc 1, 3 và 5 Phút</text>
+  <text x="899" y="599" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Tìm trên Gmail bằng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">rfc822msgid:&lt;key&gt;</tspan></text>
+  <text x="899" y="616" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">kèm đối chiếu nhãn <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">SENT</tspan>:</text>
+  <text x="899" y="633" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Tìm thấy:</tspan> cập nhật <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">SUCCEEDED</tspan> (0 trùng)</text>
+  <text x="899" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Sau 5 phút không thấy:</tspan> kiểm tra lại</text>
+  <text x="899" y="667" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">artifact_hash</tspan> rồi gửi lại trên <tspan font-weight="700" fill="#0F172A">cùng</tspan></text>
+  <text x="899" y="684" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ledger_id</tspan> &amp; cùng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Message-ID</tspan></text>
+  <polyline points="434,554 434,566 852,566 852,456 886,456" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)" stroke-dasharray="6,4"/>
+  <rect x="583.0" y="552.5" width="114" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#E11D48" stroke-width="1"/>
+  <text x="640" y="565" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#E11D48">Crash / Timeout!</text>
+  <polyline points="1059,534 1059,554" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+</svg>

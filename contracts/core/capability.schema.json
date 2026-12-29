@@ -85,10 +85,22 @@
             ]
           },
           "connector_provider": {
-            "description": "Nhà cung cấp mà tenant phải kết nối (OAuth) trước khi dùng capability này. Không có = capability nội bộ.",
+            "description": "Nhà cung cấp mà tenant phải kết nối trước khi dùng capability này. Không có = capability nội bộ.",
             "enum": [
-              "google"
+              "google",
+              "messaging",
+              "microsoft",
+              "webhook_mcp"
             ]
+          },
+          "lite_auto_allowed": {
+            "description": "Cho phép tự thực thi không cần human_approval chặn trước khi graph chạy ở execution_profile = 'lite' (kèm notify/undo).",
+            "type": "boolean"
+          },
+          "undo_capability": {
+            "description": "Tên capability bù trừ dùng để hoàn tác (Undo) thao tác này ở gói Lite (ví dụ sheet.void_row, calendar.cancel_slot).",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
           }
         }
       }

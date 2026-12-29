@@ -25,6 +25,10 @@ _CORE_SCHEMAS = {
     "tier_preset": "policy/tier_preset.schema.json",
     "approval_policy": "policy/approval_policy.schema.json",
     "approval_preset": "policy/approval_preset.schema.json",
+    "learned_rule": "policy/learned_rule.schema.json",
+    "byok_config": "llm/byok_config.schema.json",
+    "org_hierarchy": "org/org_hierarchy.schema.json",
+    "scoped_agent": "org/scoped_agent.schema.json",
     "template": "agent_template.schema.json",
     "artifact": "approval/artifact.schema.json",
     "manifest": "approval/manifest.schema.json",
@@ -51,6 +55,8 @@ class Capability:
     output_schema: dict[str, Any] | None
     pack: str
     connector_provider: str | None = None
+    lite_auto_allowed: bool = False
+    undo_capability: str | None = None
 
 
 @dataclass
@@ -63,9 +69,11 @@ class Registry:
     post_process: set[str] = field(default_factory=set)
     runtime_models: set[str] = field(default_factory=set)
     sensitive_terms: list[str] = field(default_factory=list)
-    # Khai báo của Domain Pack (DD-01)
+    # Khai báo của Domain Pack (DD-01, DD-02)
     routes: set[str] = field(default_factory=set)
     system_routes: set[str] = field(default_factory=set)
+    pack_routes: dict[str, set[str]] = field(default_factory=dict)
+    example_graphs: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)  # workflow_id → (pack, graph)
     relations: dict[str, str] = field(default_factory=dict)  # relation → trường của job chứa người được gán
     approval_when: dict[str, Any] = field(default_factory=dict)  # ref được phép trong 'when' của approval policy
     context_scopes: dict[str, str] = field(default_factory=dict)  # tên scope → tên kiểu
@@ -132,6 +140,9 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
         reg.runtime_models.update(manifest.get("llm_models", {}).get("runtime", []))
         reg.routes.update(manifest.get("routes", []))
         reg.system_routes.update(manifest.get("system_routes", []))
+        declared_routes = set(manifest.get("routes", [])) | set(manifest.get("decision_routes", []))
+        if declared_routes:
+            reg.pack_routes[pack] = declared_routes
         reg.relations.update(manifest.get("relations", {}))
         if "approval_when" in manifest:
             reg.approval_when = manifest["approval_when"]
@@ -165,6 +176,8 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
                     output_schema=c["output_schema"],
                     pack=pack,
                     connector_provider=c.get("connector_provider"),
+                    lite_auto_allowed=bool(c.get("lite_auto_allowed", False)),
+                    undo_capability=c.get("undo_capability"),
                 )
 
         # Tài nguyên được lưu nguyên dạng; tính hợp lệ do validate_* kiểm tra (CI chạy trên từng file)
@@ -178,6 +191,16 @@ def load_registry(contracts_dir: Path | None = None) -> Registry:
             reg.tier_presets[doc.get("preset_id")] = doc
         for _, doc in _load_dir(pack_dir / "templates"):
             reg.templates[(doc.get("template_id"), doc.get("version"))] = doc
+            g = doc.get("graph")
+            if isinstance(g, dict) and "workflow_id" in g:
+                reg.example_graphs.setdefault(g["workflow_id"], (pack, g))
+        for _, doc in _load_dir(pack_dir / "examples"):
+            if isinstance(doc, dict) and "workflow_id" in doc and "nodes" in doc:
+                reg.example_graphs[doc["workflow_id"]] = (pack, doc)
+
+    for cap in reg.capabilities.values():
+        if cap.undo_capability and cap.undo_capability not in reg.capabilities:
+            raise ContractError(f"Capability '{cap.name}' khai báo undo_capability '{cap.undo_capability}' không tồn tại")
 
     reg.sensitive_terms = _read_json(contracts_dir / "core" / "policy" / "sensitive_terms.json")["terms"]
     reg.validators = _build_validators(contracts_dir)

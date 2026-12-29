@@ -9,6 +9,9 @@
 | C02 | job_context khớp kiểu JobContext của pack; policy tham chiếu (nếu thuộc pack) đúng loại |
 | E01 | Outbox Event hợp lệ envelope và schema riêng của event_type đã đăng ký |
 | E02 | Ràng buộc ngữ nghĩa của sự kiện (vd. operation.unknown chỉ dùng cho capability qua ledger; checkpoint content có artifact) |
+| B01 | Cấu hình Enterprise BYOK LLM hợp lệ schema (chỉ gói enterprise, khóa đã che masked_hint, mã hóa AES-256-GCM) |
+| B02 | Endpoint BYOK hợp lệ: azure_openai / openai_compatible_local bắt buộc có base_url; Cloud bắt buộc HTTPS |
+| B03 | Trạng thái xác thực BYOK nhất quán: verified đòi hỏi verified_at khác null và structured_output_check_passed = true |
 """
 
 from __future__ import annotations
@@ -36,15 +39,19 @@ def _type_registry(reg: Registry) -> RefRegistry:
     )
 
 
-def canonical_sha256(payload: Any) -> str:
-    """Tính `sha256:<hex>` trên chuỗi JSON chuẩn hóa (sắp xếp key, không khoảng trắng thừa, Unicode NFC — SAD 7.3)."""
+def canonical_json(payload: Any) -> str:
+    """Chuỗi JSON chuẩn hóa (sắp xếp key, không khoảng trắng thừa, Unicode NFC — SAD 7.3)."""
     raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    normalized = unicodedata.normalize("NFC", raw)
-    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    return unicodedata.normalize("NFC", raw)
+
+
+def canonical_sha256(payload: Any) -> str:
+    """Tính `sha256:<hex>` trên chuỗi JSON chuẩn hóa (SAD 7.3)."""
+    digest = hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
     return f"sha256:{digest}"
 
 
-def _schema_issues_with_format(validator: Draft202012Validator, doc: Any, rule: str, prefix: str = "") -> list[Issue]:
+def schema_issues_with_format(validator: Draft202012Validator, doc: Any, rule: str, prefix: str = "") -> list[Issue]:
     checked = Draft202012Validator(validator.schema, registry=validator._registry, format_checker=_FORMAT_CHECKER)
     errors = sorted(checked.iter_errors(doc), key=lambda e: [str(p) for p in e.absolute_path])
     issues = []
@@ -67,7 +74,7 @@ def _parse_iso(ts: str) -> datetime | None:
 
 def validate_artifact(doc: Any, registry: Registry | None = None) -> list[Issue]:
     reg = registry or default_registry()
-    issues = _schema_issues_with_format(reg.validators["artifact"], doc, "M01")
+    issues = schema_issues_with_format(reg.validators["artifact"], doc, "M01")
     if issues:
         return issues
 
@@ -77,7 +84,7 @@ def validate_artifact(doc: Any, registry: Registry | None = None) -> list[Issue]
         issues.append(Issue("M02", f"kiểu artifact '{type_name}' không có trong registry", None, "/artifact_type"))
     else:
         type_validator = Draft202012Validator(type_schema, registry=_type_registry(reg), format_checker=_FORMAT_CHECKER)
-        issues += _schema_issues_with_format(type_validator, doc["content"], "M02", prefix="/content")
+        issues += schema_issues_with_format(type_validator, doc["content"], "M02", prefix="/content")
 
     expected_hash = canonical_sha256(doc["content"])
     if doc["content_hash"] != expected_hash:
@@ -88,7 +95,7 @@ def validate_artifact(doc: Any, registry: Registry | None = None) -> list[Issue]
 
 def validate_manifest(doc: Any, registry: Registry | None = None) -> list[Issue]:
     reg = registry or default_registry()
-    issues = _schema_issues_with_format(reg.validators["manifest"], doc, "M01")
+    issues = schema_issues_with_format(reg.validators["manifest"], doc, "M01")
     if issues:
         return issues
 
@@ -129,14 +136,14 @@ def validate_manifest(doc: Any, registry: Registry | None = None) -> list[Issue]
 
 def validate_config_snapshot(doc: Any, registry: Registry | None = None) -> list[Issue]:
     reg = registry or default_registry()
-    issues = _schema_issues_with_format(reg.validators["config_snapshot"], doc, "C01")
+    issues = schema_issues_with_format(reg.validators["config_snapshot"], doc, "C01")
     if issues:
         return issues
 
     if "job_context" in doc and "job" in reg.context_scopes:
         job_type = reg.types[reg.context_scopes["job"]]
         job_validator = Draft202012Validator(job_type, registry=_type_registry(reg), format_checker=_FORMAT_CHECKER)
-        issues += _schema_issues_with_format(job_validator, doc["job_context"], "C02", prefix="/job_context")
+        issues += schema_issues_with_format(job_validator, doc["job_context"], "C02", prefix="/job_context")
 
     sp = doc.get("scoring_policy")
     if sp is not None and not sp["id"].startswith("sp_"):
@@ -154,7 +161,7 @@ def validate_config_snapshot(doc: Any, registry: Registry | None = None) -> list
 
 def validate_event(doc: Any, registry: Registry | None = None) -> list[Issue]:
     reg = registry or default_registry()
-    issues = _schema_issues_with_format(reg.validators["event_envelope"], doc, "E01")
+    issues = schema_issues_with_format(reg.validators["event_envelope"], doc, "E01")
     if issues:
         return issues
 
@@ -164,7 +171,7 @@ def validate_event(doc: Any, registry: Registry | None = None) -> list[Issue]:
         known = sorted(k[len("event:") :] for k in reg.validators if k.startswith("event:"))
         return [Issue("E01", f"event_type '{event_type}' chưa có schema đăng ký (có: {known})", None, "/event_type")]
 
-    issues = _schema_issues_with_format(reg.validators[key], doc, "E01")
+    issues = schema_issues_with_format(reg.validators[key], doc, "E01")
     if issues:
         return issues
 
@@ -198,3 +205,35 @@ def is_config_snapshot(doc: Any) -> bool:
 
 def is_event(doc: Any) -> bool:
     return isinstance(doc, dict) and "event_id" in doc and "event_type" in doc and "aggregate_type" in doc
+
+
+# --------------------------------------------------------------------------- enterprise BYOK config
+
+
+def validate_byok_config(doc: Any, registry: Registry | None = None) -> list[Issue]:
+    reg = registry or default_registry()
+    issues = schema_issues_with_format(reg.validators["byok_config"], doc, "B01")
+    if issues:
+        return issues
+
+    provider = doc["provider"]
+    base_url = doc["base_url"]
+    if provider in ("azure_openai", "openai_compatible_local") and base_url is None:
+        msg = f"provider '{provider}' bắt buộc khai báo base_url (endpoint riêng hoặc vLLM nội bộ)"
+        issues.append(Issue("B02", msg, None, "/base_url"))
+    if base_url is not None and doc["deployment_mode"] != "self_hosted_docker" and not base_url.startswith("https://"):
+        msg = "base_url trên môi trường Cloud / Dedicated VPC bắt buộc dùng giao thức https://"
+        issues.append(Issue("B02", msg, None, "/base_url"))
+
+    ver = doc["verification"]
+    if ver["status"] == "verified":
+        if ver["verified_at"] is None:
+            issues.append(Issue("B03", "BYOK ở trạng thái verified phải có thời điểm verified_at", None, "/verification/verified_at"))
+        if not ver["structured_output_check_passed"]:
+            msg = "BYOK chỉ được đánh dấu verified khi bài kiểm tra Structured Outputs đã vượt qua"
+            issues.append(Issue("B03", msg, None, "/verification/structured_output_check_passed"))
+    return issues
+
+
+def is_byok_config(doc: Any) -> bool:
+    return isinstance(doc, dict) and str(doc.get("config_id", "")).startswith("llmcfg_") and "role_bindings" in doc

@@ -115,6 +115,233 @@
           }
         }
       }
+    },
+    {
+      "name": "sheet.append_row",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "connector_provider": "google",
+      "lite_auto_allowed": true,
+      "undo_capability": "sheet.void_row",
+      "description": "Ghi một dòng mới vào sổ Google Sheets (dùng cho gói Lite: tự ghi ngay kèm nút Undo cho chủ shop).",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet_id",
+          "record"
+        ],
+        "properties": {
+          "sheet_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "row_id"
+        ],
+        "properties": {
+          "row_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "sheet.void_row",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "natural",
+      "connector_provider": "google",
+      "lite_auto_allowed": true,
+      "description": "Đánh dấu hủy / hoàn tác một dòng đã ghi trên Google Sheets khi chủ bấm Undo.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet_id",
+          "row_id",
+          "reason"
+        ],
+        "properties": {
+          "sheet_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "row_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "voided": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "calendar.schedule_slot",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "connector_provider": "google",
+      "lite_auto_allowed": true,
+      "undo_capability": "calendar.cancel_slot",
+      "description": "Tạo lịch chuẩn bị / giao hàng trên Google Calendar ở gói Lite (có thể Undo qua calendar.cancel_slot).",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "start_at"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_at": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "calendar.cancel_slot",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "natural",
+      "connector_provider": "google",
+      "lite_auto_allowed": true,
+      "description": "Hủy sự kiện lịch đã đặt tự động khi chủ bấm Undo.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "chat.reply_sender",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "connector_provider": "messaging",
+      "lite_auto_allowed": true,
+      "description": "Trả lời tin nhắn trực tiếp cho đúng người vừa nhắn đến trong cùng hội thoại Zalo/Messenger/Telegram (hỏi bù thông tin thiếu hoặc xác nhận đã ghi nhận).",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conversation_id",
+          "message"
+        ],
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sent_message_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "chat.notify_owner",
+      "version": "1.0",
+      "side_effect": "external",
+      "idempotency": "provider_key",
+      "connector_provider": "messaging",
+      "lite_auto_allowed": true,
+      "description": "Gửi thẻ tóm tắt nhanh cho chủ shop qua Zalo/Telegram kèm nút [Sửa] / [Hủy - Undo] gắn với các thao tác vừa tự chạy.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "summary",
+          "undo_row_id",
+          "undo_event_id"
+        ],
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "undo_row_id": {
+            "type": "string"
+          },
+          "undo_event_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "notification_id": {
+            "type": "string"
+          }
+        }
+      }
     }
   ]
 }

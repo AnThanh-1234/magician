@@ -1,0 +1,8 @@
+{
+  "preset_id": "apr_owner_chat",
+  "title": "Chủ shop tự chốt khi có đơn ngoại lệ",
+  "description": "Đơn chuẩn tự chạy ngay kèm nút Undo; chỉ khi gặp ca lạ hoặc vượt hạn mức mới nhắn hỏi chủ shop.",
+  "bindings": {
+    "owner_exception_review": "ap_owner_quick_confirm"
+  }
+}

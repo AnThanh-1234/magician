@@ -1,11 +1,15 @@
 [project]
 name = "agentic-workflow-backend"
 version = "0.1.0"
-description = "Agentic Workflow Compiler & Integration Platform — backend (Phase 0: contracts & Static Validator)"
+description = "Agentic Workflow Compiler & Integration Platform — backend (Contracts, Static Validator & MVP DB)"
 requires-python = ">=3.10"
 dependencies = [
+    "alembic>=1.13",
     "jsonschema>=4.18",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.2",
     "referencing>=0.30",
+    "sqlalchemy>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -13,6 +17,10 @@ dev = [
     "pytest>=8",
     "ruff>=0.5",
 ]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["validator*", "db*", "ports*", "app*", "worker*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -1,0 +1,30 @@
+{
+  "agent_id": "agt_sales_poultry_chat",
+  "tenant_id": "tnt_minh_hoa",
+  "org_unit_id": "unit_sales",
+  "pack": "order_inbox",
+  "execution_profile": "lite",
+  "name": "Agent Nhận Đơn Gà qua Zalo/Telegram",
+  "charter_prompt": "Tôi là trợ lý nhận đơn đặt hàng thuộc Phân vùng Bán hàng. Tôi đọc chính sách giá và hạn mức chốt tự động của phân vùng, tự hỏi khách nếu thiếu địa chỉ/giờ giao, ghi sổ đơn, hẹn lịch và phát sự kiện handoff sang Phân vùng Kho.",
+  "workflow_id": "wf_poultry_order_lite",
+  "allowed_capabilities": [
+    "chat.reply_sender",
+    "chat.notify_owner",
+    "sheet.append_row",
+    "calendar.schedule_slot"
+  ],
+  "policy_inheritance": {
+    "inherit_company_policies": true,
+    "inherit_unit_policies": true,
+    "rule_slots": [
+      "order_exception_gate"
+    ]
+  },
+  "handoff": {
+    "subscribes_to_events": [],
+    "emits_events": [
+      "handoff.order_confirmed"
+    ]
+  },
+  "status": "ACTIVE"
+}

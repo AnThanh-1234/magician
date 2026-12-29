@@ -26,6 +26,8 @@ jobs:
           ../contracts/domain_packs/*/examples/jobs/*.json
           ../contracts/domain_packs/*/examples/patches/*.json
           ../contracts/domain_packs/*/examples/runtime/*.json
+          ../contracts/domain_packs/*/examples/learned_rules/*.json
+          ../contracts/domain_packs/*/examples/org/*.json
           ../contracts/domain_packs/*/scoring_policies/*.json
           ../contracts/domain_packs/*/tier_presets/*.json
           ../contracts/domain_packs/*/approval_policies/*.json
@@ -33,5 +35,45 @@ jobs:
           ../contracts/domain_packs/*/templates/*.json
       - name: Bộ ví dụ sai đã được sinh lại từ graph mẫu
         run: python tools/gen_invalid_examples.py && git diff --exit-code ../contracts/domain_packs/hr/examples/invalid
-      - name: Test (gồm mẫu sai phải bị bắt đúng luật, README khớp contracts)
+      - name: Test (gồm mẫu sai phải bị bắt đúng luật, README khớp contracts, schema 16 bảng MVP)
         run: pytest -q
+
+  test-postgres-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_dev_only
+          POSTGRES_DB: sad_mvp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sad_mvp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cài dependencies
+        run: pip install -e ".[dev]"
+      - name: Khởi tạo 3 role & schema dbos
+        env:
+          PGPASSWORD: postgres_dev_only
+        run: psql -h localhost -U postgres -d sad_mvp -f ../infra/postgres/init-roles.sql
+      - name: Chạy Alembic migration 16 bảng + FORCE RLS
+        env:
+          MIGRATOR_DATABASE_URL: postgresql+psycopg://migrator_user:migrator_dev_only@localhost:5432/sad_mvp
+        run: alembic upgrade head
+      - name: Chạy test cô lập chéo tenant (FORCE RLS), append-only audit & Ledger chống trùng
+        env:
+          DATABASE_URL: postgresql+psycopg://app_user:app_dev_only@localhost:5432/sad_mvp
+          MIGRATOR_DATABASE_URL: postgresql+psycopg://migrator_user:migrator_dev_only@localhost:5432/sad_mvp
+        run: pytest -q tests/test_db_mvp_schema_and_rls.py

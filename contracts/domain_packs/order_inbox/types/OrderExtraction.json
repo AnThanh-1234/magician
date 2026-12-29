@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrderExtraction",
+  "description": "Kết quả bóc tách đơn hàng từ tin nhắn chat tự do, kèm danh sách trường thiếu và các yêu cầu đặc biệt ngoài luồng (unhandled_intents) để chống LLM tự đoán mò.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "customer_name",
+    "item_name",
+    "quantity",
+    "missing_fields",
+    "unhandled_intents",
+    "route",
+    "clarification_reply",
+    "confirmation_reply",
+    "schedule_title",
+    "delivery_time_iso",
+    "summary_for_owner",
+    "sheet_record"
+  ],
+  "properties": {
+    "customer_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "delivery_address": {
+      "type": "string"
+    },
+    "item_name": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "delivery_time_iso": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "missing_fields": {
+      "description": "Danh sách thông tin bắt buộc khách chưa cung cấp (ví dụ: delivery_address, delivery_time, phone).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unhandled_intents": {
+      "description": "Các yêu cầu đặc biệt nằm ngoài quy tắc chuẩn (ví dụ: credit_payment, price_bargain, out_of_zone_delivery, last_minute_cancel).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "route": {
+      "description": "Do hàm tất định order_guardrail_evaluate + Learned Rules chốt cuối cùng.",
+      "type": "string",
+      "enum": [
+        "auto_fulfill",
+        "ask_missing_info",
+        "escalate_special_case"
+      ]
+    },
+    "clarification_reply": {
+      "type": "string"
+    },
+    "confirmation_reply": {
+      "type": "string"
+    },
+    "schedule_title": {
+      "type": "string"
+    },
+    "summary_for_owner": {
+      "type": "string"
+    },
+    "sheet_record": {
+      "type": "object"
+    }
+  }
+}

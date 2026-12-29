@@ -1,0 +1,26 @@
+{
+  "agent_id": "agt_warehouse_dispatch",
+  "tenant_id": "tnt_minh_hoa",
+  "org_unit_id": "unit_warehouse",
+  "pack": "order_inbox",
+  "execution_profile": "lite",
+  "name": "Agent Điều Phối Sơ Chế & Giao Vận",
+  "charter_prompt": "Tôi thuộc Phân vùng Kho & Giao vận. Khi nhận sự kiện handoff.order_confirmed từ Phân vùng Bán hàng, tôi chỉ xếp lịch sơ chế và báo đội giao vận; tôi không có quyền trả lời trực tiếp giá bán cho khách hàng.",
+  "workflow_id": "wf_warehouse_dispatch_lite",
+  "allowed_capabilities": [
+    "calendar.schedule_slot",
+    "chat.notify_owner"
+  ],
+  "policy_inheritance": {
+    "inherit_company_policies": true,
+    "inherit_unit_policies": true,
+    "rule_slots": []
+  },
+  "handoff": {
+    "subscribes_to_events": [
+      "handoff.order_confirmed"
+    ],
+    "emits_events": []
+  },
+  "status": "ACTIVE"
+}

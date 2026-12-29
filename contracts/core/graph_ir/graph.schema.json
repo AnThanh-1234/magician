@@ -18,6 +18,13 @@
     "schema_version": {
       "const": "1.6"
     },
+    "execution_profile": {
+      "description": "enterprise (mặc định): duyệt cứng trước thao tác external qua Approval Manifest · lite: tự chạy các capability cho phép kèm thông báo + nút Undo, chỉ dừng hỏi chủ khi gặp special case.",
+      "enum": [
+        "lite",
+        "enterprise"
+      ]
+    },
     "workflow_id": {
       "type": "string",
       "pattern": "^wf_[a-z0-9_]+$"
@@ -342,7 +349,10 @@
         "event_source": {
           "enum": [
             "manual.upload",
-            "gmail.inbox"
+            "gmail.inbox",
+            "chat.inbound",
+            "form.submit",
+            "agent.handoff"
           ]
         },
         "trigger_schema": {
@@ -441,6 +451,10 @@
         },
         "expression": {
           "$ref": "expression.schema.json"
+        },
+        "rule_slot": {
+          "description": "Điểm gắn các Learned Rules đã được người dùng xác nhận (SAD v1.7 / DD-02).",
+          "$ref": "#/$defs/identifier"
         }
       }
     },
@@ -574,6 +588,10 @@
         "requires_approval": {
           "$ref": "#/$defs/identifier"
         },
+        "notify_undo_node": {
+          "description": "Ở chế độ lite: node thông báo cho chủ kèm nút Sửa/Undo chạy ngay sau thao tác tự động có undo_capability.",
+          "$ref": "#/$defs/identifier"
+        },
         "input_mapping": {
           "$ref": "#/$defs/inputMapping"
         },
@@ -684,6 +702,10 @@
         },
         "on": {
           "$ref": "#/$defs/refOperand"
+        },
+        "rule_slot": {
+          "description": "Điểm gắn các Learned Rules để ghi đè hướng rẽ nhánh khi gặp mẫu ngoại lệ đã học.",
+          "$ref": "#/$defs/identifier"
         }
       }
     },
@@ -713,6 +735,9 @@
           ]
         },
         "policy_slot": {
+          "$ref": "#/$defs/identifier"
+        },
+        "rule_slot": {
           "$ref": "#/$defs/identifier"
         },
         "render_context": {
@@ -753,6 +778,9 @@
           ]
         },
         "policy_slot": {
+          "$ref": "#/$defs/identifier"
+        },
+        "rule_slot": {
           "$ref": "#/$defs/identifier"
         },
         "render_context": {

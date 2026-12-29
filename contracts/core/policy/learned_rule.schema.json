@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/policy/learned_rule.schema.json",
+  "title": "Learned Rule (Runtime Exception Memory)",
+  "description": "Quy tắc ngoại lệ được hệ thống đề xuất khi gặp tình huống đặc biệt lúc chạy và được người dùng xác nhận 'Nhớ cho lần sau' (SAD v1.7, DD-02). Chạy ở tầng Routing/Policy tại rule_slot mà không tự sửa ngầm cấu trúc Graph IR.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rule_id",
+    "version",
+    "execution_profile",
+    "title",
+    "scope",
+    "trigger_kind",
+    "source",
+    "when",
+    "effect",
+    "priority",
+    "requires_reapproval_on_change",
+    "status"
+  ],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^lr_[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "execution_profile": {
+      "enum": [
+        "lite",
+        "enterprise"
+      ]
+    },
+    "title": {
+      "description": "Mô tả 1 câu tiếng Việt tự nhiên hiển thị cho người dùng khi hỏi xác nhận nhớ quy tắc.",
+      "type": "string",
+      "minLength": 5
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "workflow_id",
+        "rule_slot"
+      ],
+      "properties": {
+        "pack": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "workflow_id": {
+          "type": "string",
+          "pattern": "^wf_[a-z0-9_]+$"
+        },
+        "rule_slot": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^job_[a-z0-9_]+$"
+        }
+      }
+    },
+    "trigger_kind": {
+      "description": "Lớp phát hiện đã sinh ra đề xuất này: ràng buộc cứng, yêu cầu ngoài luồng, độ tin cậy thấp, hoặc mẫu lặp lại >= 2 lần.",
+      "enum": [
+        "deterministic_constraint",
+        "unhandled_intent",
+        "low_confidence",
+        "recurring_pattern"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "escalation_id"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "escalation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_summary": {
+          "description": "Tóm tắt tình huống mẫu đã khử PII.",
+          "type": "string"
+        }
+      }
+    },
+    "when": {
+      "description": "Điều kiện kích hoạt dùng chung Expression AST 13 toán tử để kiểm kiểu tĩnh và phát hiện xung đột.",
+      "$ref": "../graph_ir/expression.schema.json"
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "override_route",
+            "require_escalation",
+            "ask_clarification"
+          ]
+        },
+        "target_route": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "message_template": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "override_route"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target_route"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ask_clarification"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "message_template"
+            ]
+          }
+        }
+      ]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "requires_reapproval_on_change": {
+      "type": "boolean"
+    },
+    "expires_at": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending_user_confirmation",
+        "active",
+        "superseded",
+        "rejected"
+      ]
+    }
+  }
+}

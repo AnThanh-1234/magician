@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InboundChatMessage",
+  "description": "Tin nhắn khách hàng gửi đến từ Zalo OA, Facebook Messenger hoặc Telegram.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message_id",
+    "channel",
+    "conversation_id",
+    "sender_id",
+    "text",
+    "received_at"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "enum": [
+        "zalo",
+        "messenger",
+        "telegram"
+      ]
+    },
+    "conversation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sender_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sender_display_name": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "org_id": "org_minh_hoa_foods",
+  "tenant_id": "tnt_minh_hoa",
+  "version": 1,
+  "org_units": [
+    {
+      "unit_id": "unit_company",
+      "name": "Cơ sở Thực phẩm Minh Hòa",
+      "parent_unit_id": null,
+      "module_kind": "company",
+      "head_user_id": "usr_owner01",
+      "policy_refs": [
+        "pol_company_pricing_v1"
+      ]
+    },
+    {
+      "unit_id": "unit_sales",
+      "name": "Phân vùng Bán hàng & Nhận đơn",
+      "parent_unit_id": "unit_company",
+      "module_kind": "sales",
+      "head_user_id": "usr_lead01",
+      "policy_refs": [
+        "pol_sales_discount_v1"
+      ]
+    },
+    {
+      "unit_id": "unit_warehouse",
+      "name": "Phân vùng Kho, Sơ chế & Giao vận",
+      "parent_unit_id": "unit_company",
+      "module_kind": "warehouse",
+      "head_user_id": "usr_wh01",
+      "policy_refs": [
+        "pol_warehouse_sla_v1"
+      ]
+    }
+  ],
+  "custom_roles": [
+    {
+      "role_id": "role_shop_owner",
+      "title": "Chủ cơ sở",
+      "system_permissions": [
+        "org.manage",
+        "connector.manage",
+        "workflow.edit",
+        "agent.manage",
+        "policy.manage",
+        "approval.decide",
+        "ops.resolve",
+        "data.view"
+      ]
+    },
+    {
+      "role_id": "role_sales_lead",
+      "title": "Trưởng ca bán hàng",
+      "system_permissions": [
+        "workflow.edit",
+        "agent.manage",
+        "approval.decide",
+        "data.view"
+      ]
+    },
+    {
+      "role_id": "role_warehouse_coord",
+      "title": "Điều phối kho & giao hàng",
+      "system_permissions": [
+        "approval.decide",
+        "data.view"
+      ]
+    }
+  ],
+  "memberships": [
+    {
+      "user_id": "usr_owner01",
+      "unit_id": "unit_company",
+      "role_id": "role_shop_owner",
+      "reports_to_user_id": null
+    },
+    {
+      "user_id": "usr_lead01",
+      "unit_id": "unit_sales",
+      "role_id": "role_sales_lead",
+      "reports_to_user_id": "usr_owner01"
+    },
+    {
+      "user_id": "usr_wh01",
+      "unit_id": "unit_warehouse",
+      "role_id": "role_warehouse_coord",
+      "reports_to_user_id": "usr_owner01"
+    }
+  ]
+}

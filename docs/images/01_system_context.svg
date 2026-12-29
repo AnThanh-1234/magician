@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  </defs>
+  <rect width="1280" height="700" fill="#F8FAFC"/>
+  <rect width="1280" height="700" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="68" fill="#0F172A"/>
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700"
+        fill="#FFFFFF">Hình 01. Ngữ cảnh Hệ thống (C4 Level 1 — System Context)</text>
+  <text x="28" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12.5"
+        fill="#94A3B8">Các nhóm vai trò tùy biến theo cây tổ chức từng doanh nghiệp (Gói Lite &amp; Enterprise) và các hệ thống tích hợp bên ngoài</text>
+  <text x="1256" y="42" text-anchor="end" font-family="Consolas, monospace"
+        font-size="11.5" fill="#64748B">SAD v2.0 · 3 Docs · 6 Diagrams</text>
+  <rect x="24" y="96" width="314" height="574" rx="14" fill="#F1F5F9" fill-opacity="0.68" stroke="#475569" stroke-width="2"/>
+  <text x="42" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#0F172A">Tác nhân (Vai trò Động theo Tổ chức)</text>
+  <rect x="214" y="85" width="108" height="21" rx="10.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+  <text x="268.0" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0F172A">Dynamic Roles</text>
+  <rect x="40" y="138" width="282" height="92" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="40" y="138" width="282" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="53" y="163" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">Người Vận hành / Chủ Cơ sở</text>
+  <text x="53" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Quyền: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">workflow.edit</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">agent.manage</tspan></text>
+  <text x="53" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Nhập Prompt tạo Scoped Agent, chạy thử,</text>
+  <text x="53" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">bấm Undo (Lite) hoặc duyệt lô (Enterprise)</text>
+  <rect x="40" y="246" width="282" height="92" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="40" y="246" width="282" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="53" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">Quản lý Phân vùng / Trưởng Module</text>
+  <text x="53" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Quyền: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">policy.manage</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">approval.decide</tspan></text>
+  <text x="53" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">VD: Trưởng ca bán hàng, HR Manager, Kế toán</text>
+  <text x="53" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Cấu hình Policy phân vùng &amp; Learned Rules</text>
+  <rect x="40" y="354" width="282" height="92" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="40" y="354" width="282" height="5.5" rx="3" fill="#0D9488"/>
+  <text x="53" y="379" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#134E4A">Người Duyệt Theo Cây Tổ Chức</text>
+  <text x="53" y="399" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">org_selector</tspan>: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">head_of_unit</tspan> / <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">manager_of</tspan></text>
+  <text x="53" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">VD: Hiring Manager, Giám đốc vùng, Trưởng kho</text>
+  <text x="53" y="433" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Chỉ thấy đúng dữ liệu thuộc đơn vị mình</text>
+  <rect x="40" y="462" width="282" height="88" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="40" y="462" width="282" height="5.5" rx="3" fill="#D97706"/>
+  <text x="53" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">Quản trị CNTT &amp; Vận hành (IT / Ops)</text>
+  <text x="53" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Quyền: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">org.manage</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">connector.manage</tspan></text>
+  <text x="53" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Ký DPA, gắn BYOK AI Token, cài On-Premise</text>
+  <text x="53" y="541" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Docker &amp; xử lý thao tác trạng thái UNKNOWN</text>
+  <rect x="40" y="564" width="282" height="90" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="40" y="564" width="282" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="53" y="589" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">Khách hàng / Ứng viên (Bên ngoài)</text>
+  <text x="53" y="609" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Nhắn đặt hàng (Zalo/Messenger/Telegram)</text>
+  <text x="53" y="626" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">hoặc nộp CV kèm Consent · Quyền xóa dữ liệu</text>
+  <text x="53" y="643" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">theo Nghị định 13/2023/NĐ-CP</text>
+  <rect x="450" y="126" width="380" height="514" rx="14" fill="#EEF2FF" fill-opacity="0.68" stroke="#4F46E5" stroke-width="2"/>
+  <text x="468" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#312E81">Agentic Workflow Platform</text>
+  <rect x="706" y="115" width="108" height="21" rx="10.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.4"/>
+  <text x="760.0" y="129.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#312E81">Core Platform</text>
+  <rect x="468" y="174" width="344" height="104" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="468" y="174" width="344" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="481" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">Reverse Onboarding &amp; AI Compiler</text>
+  <rect x="746" y="164" width="56" height="19" rx="9.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="774.0" y="177.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#312E81">TỰ XÂY</text>
+  <text x="481" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Dịch Prompt / SOP / JD → Policy &amp; Graph IR</text>
+  <text x="481" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Báo cáo độ phủ SOP 100% (✅ / ❓ / ⚠️)</text>
+  <text x="481" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Static Validator 45 luật + Readiness Xanh/Vàng/Đỏ</text>
+  <rect x="468" y="300" width="344" height="106" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="468" y="300" width="344" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="481" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">Privacy &amp; CV Ingestion Pipeline</text>
+  <rect x="721" y="290" width="81" height="19" rx="9.5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+  <text x="761.5" y="303.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#881337">0 PII LEAK</text>
+  <text x="481" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Bóc tách PDF 2 cột (Docling) + Consent Gate</text>
+  <text x="481" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Che PII hai chiều (Presidio + Local VN NER)</text>
+  <text x="481" y="379" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Lưu mã hóa <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">pii_vault</tspan>, chỉ xuất <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">redacted_text</tspan></text>
+  <rect x="468" y="428" width="344" height="112" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="468" y="428" width="344" height="5.5" rx="3" fill="#059669"/>
+  <text x="481" y="453" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Crash-Safe Runtime &amp; Policy Engine</text>
+  <rect x="746" y="418" width="56" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="774.0" y="431.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">TỰ XÂY</text>
+  <text x="481" y="473" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Chấm điểm tất định <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">scoring_policy_evaluate</tspan></text>
+  <text x="481" y="490" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Lite Undo / Enterprise TOCTOU Manifest</text>
+  <text x="481" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Tool Execution Ledger (T1→Call→T2) + Reconciler</text>
+  <rect x="467.0" y="578" width="346" height="28" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="640" y="596" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.3" font-weight="700" fill="#78350F">PostgreSQL FORCE RLS + DBOS Durable + Hash Audit</text>
+  <rect x="942" y="96" width="314" height="574" rx="14" fill="#F1F5F9" fill-opacity="0.68" stroke="#475569" stroke-width="2"/>
+  <text x="960" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#0F172A">Hệ thống Ngoài (External Systems)</text>
+  <rect x="1152" y="85" width="88" height="21" rx="10.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+  <text x="1196.0" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0F172A">OSS + APIs</text>
+  <rect x="958" y="138" width="282" height="104" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="958" y="138" width="282" height="5.5" rx="3" fill="#7C3AED"/>
+  <text x="971" y="163" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#4C1D95">LLM API / BYOK / Local vLLM</text>
+  <rect x="1174" y="128" width="56" height="19" rx="9.5" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="1202.0" y="141.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#4C1D95">0 PII</text>
+  <text x="971" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">claude-opus-5-5</tspan> (Compiler) · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">haiku</tspan> (Runtime)</text>
+  <text x="971" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Enterprise BYOK (Anthropic/OpenAI/Local)</text>
+  <text x="971" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Structured Outputs · Chỉ nhận văn bản 0 PII</text>
+  <rect x="958" y="262" width="282" height="104" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="958" y="262" width="282" height="5.5" rx="3" fill="#059669"/>
+  <text x="971" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Nango Unified OAuth &amp; Connectors</text>
+  <rect x="1156" y="252" width="74" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="1193.0" y="265.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">Nango OSS</text>
+  <text x="971" y="307" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Google Workspace: Gmail, Sheet, Calendar</text>
+  <text x="971" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Chat: Telegram / Zalo / Messenger Webhook</text>
+  <text x="971" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Mở rộng: Microsoft 365 / Outlook</text>
+  <rect x="958" y="386" width="282" height="102" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="958" y="386" width="282" height="5.5" rx="3" fill="#D97706"/>
+  <text x="971" y="411" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">Cloud Document OCR &amp; OIDC Auth</text>
+  <rect x="1156" y="376" width="74" height="19" rx="9.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+  <text x="1193.0" y="389.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#78350F">DPA Bound</text>
+  <text x="971" y="431" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Google Document AI / Azure OCR (có DPA)</text>
+  <text x="971" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Fallback khi CV là ảnh chụp / Canva vỡ font</text>
+  <text x="971" y="465" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Google OIDC SSO (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Authlib</tspan> / <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Clerk</tspan> / <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Logto</tspan>)</text>
+  <rect x="958" y="508" width="282" height="112" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="958" y="508" width="282" height="5.5" rx="3" fill="#475569"/>
+  <text x="971" y="533" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#0F172A">ATS / ERP &amp; Kênh Tuyển dụng</text>
+  <rect x="1149" y="498" width="81" height="19" rx="9.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.3"/>
+  <text x="1189.5" y="511.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F172A">Tier 2 &amp; 3</text>
+  <text x="971" y="553" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">Tier 2: ATS/ERP doanh nghiệp qua REST / MCP</text>
+  <text x="971" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Tier 3: TopCV / VietnamWorks / Facebook</text>
+  <text x="971" y="587" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="256" lengthAdjust="spacingAndGlyphs">(Forward email về Gmail hoặc Assisted Draft)</text>
+  <polyline points="322,184 468,210" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <rect x="347.5" y="174.5" width="95" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#2563EB" stroke-width="1"/>
+  <text x="395" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#2563EB">Prompt / Undo</text>
+  <polyline points="322,292 468,245" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <rect x="344.0" y="254.5" width="102" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#2563EB" stroke-width="1"/>
+  <text x="395" y="267" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#2563EB">Policy / Rules</text>
+  <polyline points="322,400 468,462" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <rect x="344.0" y="410.5" width="102" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#059669" stroke-width="1"/>
+  <text x="395" y="423" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#059669">Duyệt theo cây</text>
+  <polyline points="322,506 468,506" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <rect x="350.5" y="486.5" width="89" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#D97706" stroke-width="1"/>
+  <text x="395" y="499" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#D97706">BYOK / OAuth</text>
+  <polyline points="322,608 395,608 395,355 468,355" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)" stroke-dasharray="6,4"/>
+  <rect x="347.5" y="576.5" width="95" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#E11D48" stroke-width="1"/>
+  <text x="395" y="589" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#E11D48">Đơn Chat / CV</text>
+  <polyline points="812,224 958,190" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+  <rect x="837.5" y="186.5" width="95" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#7C3AED" stroke-width="1"/>
+  <text x="885" y="199" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#7C3AED">HTTPS (0 PII)</text>
+  <polyline points="812,468 885,468 885,314 958,314" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <rect x="818.5" y="286.5" width="133" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#059669" stroke-width="1"/>
+  <text x="885" y="299" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#059669">Sheet / Mail / Lịch</text>
+  <polyline points="812,352 885,352 885,436 958,436" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="6,4"/>
+  <rect x="837.5" y="410.5" width="95" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#D97706" stroke-width="1"/>
+  <text x="885" y="423" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#D97706">CV scan (DPA)</text>
+  <polyline points="812,514 958,560" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-slate)" stroke-dasharray="6,4"/>
+  <rect x="846.5" y="536.5" width="77" height="17" rx="5" fill="#FFFFFF" fill-opacity="0.96" stroke="#475569" stroke-width="1"/>
+  <text x="885" y="549" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="600" fill="#475569">REST / MCP</text>
+</svg>

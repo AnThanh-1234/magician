@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  </defs>
+  <rect width="1280" height="760" fill="#F8FAFC"/>
+  <rect width="1280" height="760" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="68" fill="#0F172A"/>
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700"
+        fill="#FFFFFF">Hình 03. Kiến trúc 2 Gói (Lite vs. Enterprise), Học Quy tắc Ngoại lệ &amp; BYOK / Self-Hosted</text>
+  <text x="28" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12.5"
+        fill="#94A3B8">Cùng 1 ô nhập Prompt &amp; Core Engine: Lite chạy ngay kèm Undo; Enterprise duyệt chặt, gắn BYOK AI Key &amp; cài On-Premise Docker</text>
+  <text x="1256" y="42" text-anchor="end" font-family="Consolas, monospace"
+        font-size="11.5" fill="#64748B">SAD v2.0 · 3 Docs · 6 Diagrams</text>
+  <rect x="28" y="94" width="1224" height="294" rx="14" fill="#EFF6FF" fill-opacity="0.68" stroke="#2563EB" stroke-width="2"/>
+  <text x="46" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#1E3A8A">1. Cùng Một Ô Nhập Prompt &amp; Graph IR — Hai Chế Độ Vận Hành (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">execution_profile</tspan>)</text>
+  <rect x="1087" y="83" width="149" height="21" rx="10.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="1161.5" y="97.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#1E3A8A">1 Core · 2 Profiles</text>
+  <rect x="48" y="140" width="244" height="226" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="48" y="140" width="244" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="61" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">Ô Nhập Prompt Thống Nhất</text>
+  <rect x="175" y="130" width="107" height="19" rx="9.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="228.5" y="143.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#312E81">Natural Prompt</text>
+  <text x="61" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Người dùng mô tả việc bằng</text>
+  <text x="61" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">tiếng Việt tự nhiên (không cần</text>
+  <text x="61" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">biết vẽ sơ đồ như n8n/Make)</text>
+  <text x="61" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"></text>
+  <text x="61" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Chủ trại gà / shop bán lẻ:</text>
+  <text x="61" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  gõ 1–2 câu mô tả nhận đơn</text>
+  <text x="61" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Doanh nghiệp vừa &amp; lớn:</text>
+  <text x="61" y="304" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  dán SOP / JD tuyển dụng</text>
+  <rect x="322" y="140" width="436" height="226" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="322" y="140" width="436" height="5.5" rx="3" fill="#059669"/>
+  <text x="335" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Gói Lite / Starter (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">execution_profile = &#x27;lite&#x27;</tspan>)</text>
+  <rect x="661" y="130" width="87" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="704.5" y="143.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">SME / Hộ KD</text>
+  <text x="335" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Triết lý:</tspan> Prompt → Hỏi tối đa 1–2 câu → <tspan font-weight="700" fill="#0F172A">Chạy ngay + Undo</tspan></text>
+  <text x="335" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Luồng mẫu (`order_inbox`):</tspan> Đợi tin nhắn Zalo/Messenger/Telegram</text>
+  <text x="335" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  → Bóc đơn (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">OrderExtraction</tspan>) → Thiếu giờ/địa chỉ tự hỏi khách</text>
+  <text x="335" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  → Đủ thì tự ghi <tspan font-weight="700" fill="#0F172A">Google Sheet</tspan> + đặt <tspan font-weight="700" fill="#0F172A">Google Calendar</tspan></text>
+  <text x="335" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="410" lengthAdjust="spacingAndGlyphs">• <tspan font-weight="700" fill="#0F172A">An toàn V09 Lite:</tspan> Bắt buộc nối <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">notify_undo_node</tspan> bắn thẻ tóm tắt</text>
+  <text x="335" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  cho chủ kèm nút <tspan font-weight="700" fill="#0F172A">[Sửa] / [Hủy - Undo]</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">sheet.void_row</tspan>)</text>
+  <text x="335" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Token AI &amp; Hạ tầng:</tspan> Cloud SaaS trọn gói, <tspan font-weight="700" fill="#0F172A">ẩn hoàn toàn API Key</tspan></text>
+  <rect x="788" y="140" width="444" height="226" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="788" y="140" width="444" height="5.5" rx="3" fill="#7C3AED"/>
+  <text x="801" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#4C1D95">Gói Enterprise (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">execution_profile = &#x27;enterprise&#x27;</tspan>)</text>
+  <rect x="1122" y="130" width="100" height="19" rx="9.5" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="1172.0" y="143.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#4C1D95">B2B / On-Prem</text>
+  <text x="801" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="418" lengthAdjust="spacingAndGlyphs">• <tspan font-weight="700" fill="#0F172A">Triết lý:</tspan> Prompt/SOP → Chốt Policy đa tầng → <tspan font-weight="700" fill="#0F172A">Duyệt trước mới gửi</tspan></text>
+  <text x="801" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Luồng mẫu (`hr`):</tspan> Sàng lọc lô 100 CV đã che PII → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ScoringPolicy</tspan></text>
+  <text x="801" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  đa nhóm/anchors → HM chọn shortlist → HR duyệt Batch Email</text>
+  <text x="801" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="418" lengthAdjust="spacingAndGlyphs">• <tspan font-weight="700" fill="#0F172A">An toàn V09 Enterprise:</tspan> Đóng băng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Approval Manifest</tspan> chống TOCTOU</text>
+  <text x="801" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  + <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Tool Execution Ledger</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">T1→Call→T2</tspan>) + <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">FORCE RLS</tspan></text>
+  <text x="801" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="418" lengthAdjust="spacingAndGlyphs">• <tspan font-weight="700" fill="#0F172A">BYOK (`B01–B03`):</tspan> UI gắn khóa AI riêng / Local <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">vLLM</tspan> + Ping kiểm tra</text>
+  <text x="801" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="418" lengthAdjust="spacingAndGlyphs">• <tspan font-weight="700" fill="#0F172A">On-Premise:</tspan> Giao <tspan font-weight="700" fill="#0F172A">Docker Image đóng gói + MCP SDK</tspan> (giữ kín mã lõi)</text>
+  <polyline points="292,210 322,210" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="292,290 308,290 308,376 772,376 772,255 788,255" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)"/>
+  <rect x="28" y="416" width="1224" height="316" rx="14" fill="#FFFBEB" fill-opacity="0.68" stroke="#D97706" stroke-width="2"/>
+  <text x="46" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#78350F">2. Cơ chế 3 Lớp Bắt Tình huống Đặc biệt &amp; Học Quy tắc Cho Lần Sau (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Learned Rules</tspan> — L01..L04)</text>
+  <rect x="1121" y="405" width="115" height="21" rx="10.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text x="1178.5" y="419.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#78350F">Self-Improving</text>
+  <rect x="48" y="462" width="270" height="246" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="48" y="462" width="270" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="61" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">Lớp 1: Bắt Tình huống Đặc biệt</text>
+  <rect x="227" y="452" width="81" height="19" rx="9.5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+  <text x="267.5" y="465.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#881337">4 Triggers</text>
+  <text x="61" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Kết hợp 4 tín hiệu chống đoán mò:</text>
+  <text x="61" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">1. <tspan font-weight="700" fill="#0F172A">Ràng buộc cứng:</tspan> đơn &gt; hạn mức,</text>
+  <text x="61" y="541" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="244" lengthAdjust="spacingAndGlyphs">   sát giờ giao, link lạ ngoài allowlist</text>
+  <text x="61" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">2. <tspan font-weight="700" fill="#0F172A">Mảng `unhandled_intents`:</tspan></text>
+  <text x="61" y="575" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">   xin ghi nợ, mặc cả, đổi đơn sát giờ</text>
+  <text x="61" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">3. <tspan font-weight="700" fill="#0F172A">Mâu thuẫn / Độ tin cậy thấp</tspan></text>
+  <text x="61" y="609" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">4. <tspan font-weight="700" fill="#0F172A">Mẫu lặp lại &gt;= 2 lần</tspan> chưa có rule</text>
+  <rect x="346" y="462" width="284" height="246" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="346" y="462" width="284" height="5.5" rx="3" fill="#D97706"/>
+  <text x="359" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">Lớp 2: Xin Ý Kiến 3 Lựa Chọn</text>
+  <rect x="546" y="452" width="74" height="19" rx="9.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+  <text x="583.0" y="465.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#78350F">3 Choices</text>
+  <text x="359" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Tạm dừng riêng ca lạ, hỏi chủ/quản lý:</text>
+  <text x="359" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"></text>
+  <text x="359" y="541" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">[1] Chỉ xử lý lần này (One-off):</tspan></text>
+  <text x="359" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  chạy cho <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">run_id</tspan> hiện tại, không lưu</text>
+  <text x="359" y="575" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">[2] Duyệt &amp; Nhớ cho lần sau:</tspan></text>
+  <text x="359" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  sinh bản nháp <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Learned Rule</tspan> kèm câu</text>
+  <text x="359" y="609" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  mô tả tiếng Việt để chủ chốt phạm vi</text>
+  <text x="359" y="626" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">[3] Từ chối / Chỉnh sửa payload</tspan></text>
+  <rect x="658" y="462" width="278" height="246" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="658" y="462" width="278" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="671" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">Lớp 3: Kiểm chứng Tĩnh L01–L04</text>
+  <rect x="819" y="452" width="107" height="19" rx="9.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="872.5" y="465.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#312E81">Conflict Guard</text>
+  <text x="671" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Không bao giờ tự sửa ngầm <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Graph IR</tspan>!</text>
+  <text x="671" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">L01–L02</tspan>: kiểm kiểu <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Expression AST</tspan></text>
+  <text x="671" y="541" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  tại <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">rule_slot</tspan>, cấm từ nhạy cảm</text>
+  <text x="671" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">L03</tspan>: cấm gắn vào cổng duyệt</text>
+  <text x="671" y="575" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  nội dung <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">purpose = content</tspan></text>
+  <text x="671" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">L04</tspan>: <tspan font-weight="700" fill="#0F172A">chặn xung đột (`CONFLICT`)</tspan></text>
+  <text x="671" y="609" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  nếu mâu thuẫn với quy tắc đã học cũ</text>
+  <rect x="964" y="462" width="268" height="246" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="964" y="462" width="268" height="5.5" rx="3" fill="#059669"/>
+  <text x="977" y="487" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Kho <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">LEARNED_RULES</tspan> Đang Chạy</text>
+  <rect x="1122" y="452" width="100" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="1172.0" y="465.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">Active Memory</text>
+  <text x="977" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Lưu tách lớp khỏi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Graph IR</tspan> gốc:</text>
+  <text x="977" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Khóa: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">(workflow_id, rule_slot)</tspan></text>
+  <text x="977" y="541" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Đánh giá theo thứ tự <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">priority</tspan></text>
+  <text x="977" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Gói Lite:</tspan> xác nhận 1 chạm ngay</text>
+  <text x="977" y="575" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  trên Zalo / Telegram</text>
+  <text x="977" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Gói Enterprise:</tspan> quản lý duyệt</text>
+  <text x="977" y="609" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  + chạy regression trên golden cases</text>
+  <polyline points="318,585 346,585" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)"/>
+  <polyline points="630,585 658,585" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <polyline points="936,585 964,585" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+</svg>

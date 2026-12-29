@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="740" viewBox="0 0 1280 740">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  </defs>
+  <rect width="1280" height="740" fill="#F8FAFC"/>
+  <rect width="1280" height="740" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="68" fill="#0F172A"/>
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700"
+        fill="#FFFFFF">Hình 05. Kiến trúc Phân lớp &amp; Anti-Corruption Layer (Hexagonal / Ports &amp; Adapters)</text>
+  <text x="28" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12.5"
+        fill="#94A3B8">Mọi thư viện mở (DBOS, Nango, Docling, Presidio) và API đám mây nằm ở lớp vỏ Adapter; lõi nghiệp vụ thuần Python</text>
+  <text x="1256" y="42" text-anchor="end" font-family="Consolas, monospace"
+        font-size="11.5" fill="#64748B">SAD v2.0 · 3 Docs · 6 Diagrams</text>
+  <rect x="28" y="96" width="1224" height="614" rx="14" fill="#F1F5F9" fill-opacity="0.68" stroke="#475569" stroke-width="2"/>
+  <text x="46" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#0F172A">Quy tắc Phụ thuộc Một Chiều: Adapter Ngoài  ──▶  Application Ports (typing.Protocol)  ──▶  Domain Core</text>
+  <rect x="1094" y="85" width="142" height="21" rx="10.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+  <text x="1165.0" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0F172A">Clean Architecture</text>
+  <rect x="52" y="146" width="250" height="540" rx="14" fill="#EFF6FF" fill-opacity="0.68" stroke="#2563EB" stroke-width="2"/>
+  <text x="70" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#1E3A8A">Driving Adapters (Đầu vào)</text>
+  <rect x="70" y="188" width="214" height="104" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="70" y="188" width="214" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="83" y="213" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">FastAPI Routers (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">app/api</tspan>)</text>
+  <text x="83" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">REST JSON + SSE Streaming</text>
+  <text x="83" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Pydantic v2 Request/Response</text>
+  <text x="83" y="267" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Middleware gắn <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">trace_id</tspan></text>
+  <rect x="70" y="312" width="214" height="104" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="70" y="312" width="214" height="5.5" rx="3" fill="#059669"/>
+  <text x="83" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">DBOS Durable Worker</text>
+  <text x="83" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Postgres Durable Execution</text>
+  <text x="83" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Tự replay step khi crash</text>
+  <text x="83" y="391" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Gọi UseCase theo <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">tenant_id</tspan></text>
+  <rect x="70" y="436" width="214" height="104" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="70" y="436" width="214" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="83" y="461" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81" textLength="188" lengthAdjust="spacingAndGlyphs">CLI &amp; CI (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">validator/__main__</tspan>)</text>
+  <text x="83" y="481" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">python -m validator &lt;files&gt;</tspan></text>
+  <text x="83" y="498" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Kiểm tra tĩnh 45 luật toàn bộ</text>
+  <text x="83" y="515" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">contracts không cần mở DB</text>
+  <rect x="70" y="560" width="214" height="100" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="70" y="560" width="214" height="5.5" rx="3" fill="#D97706"/>
+  <text x="83" y="585" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F" textLength="188" lengthAdjust="spacingAndGlyphs">Scheduler / Reconciler Tick</text>
+  <text x="83" y="605" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Quét dòng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DISPATCHING</tspan> quá</text>
+  <text x="83" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">hạn lease &amp; TTL của Approval</text>
+  <rect x="334" y="146" width="536" height="540" rx="14" fill="#ECFDF5" fill-opacity="0.68" stroke="#059669" stroke-width="2"/>
+  <text x="352" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#064E3B">Lõi Ứng dụng &amp; Nghiệp vụ (100% Tự xây — Core IP)</text>
+  <rect x="766" y="135" width="88" height="21" rx="10.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.4"/>
+  <text x="810.0" y="149.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#064E3B">0 SDK Leak</text>
+  <rect x="358" y="188" width="488" height="140" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="358" y="188" width="488" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="371" y="213" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">Application Use-Cases (Điều phối Giao dịch &amp; Bảo mật)</text>
+  <text x="371" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">CompileWorkflowUseCase</tspan> (Prompt/SOP → Policy/Graph + báo cáo độ phủ)</text>
+  <text x="371" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">IngestCandidateUseCase</tspan> (Consent gate → Extract → Redact → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">pii_vault</tspan>)</text>
+  <text x="371" y="267" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ExecuteRunNodeUseCase</tspan> (FSM, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">foreach</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">switch</tspan> OR-join, Lite Undo)</text>
+  <text x="371" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DecideApprovalUseCase</tspan> &amp; <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DispatchLedgerActionUseCase</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">T1 → Call → T2</tspan>)</text>
+  <rect x="358" y="350" width="488" height="162" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="358" y="350" width="488" height="5.5" rx="3" fill="#059669"/>
+  <text x="371" y="375" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#064E3B">Domain Core (Thuần Python — Tất định 100%)</text>
+  <rect x="749" y="340" width="87" height="19" rx="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+  <text x="792.5" y="353.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#064E3B">Pure Python</text>
+  <text x="371" y="395" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">StaticValidator</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V01–V11</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">S/A/J/G/T</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">L01–L04</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">O01–O04</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">M/C/E/B</tspan>)</text>
+  <text x="371" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">scoring_policy_evaluate()</tspan> + đối chiếu chuỗi con <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">evidence_quote</tspan></text>
+  <text x="371" y="429" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ExpressionAstEvaluator</tspan> (13 toán tử allowlist, không dùng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">eval()</tspan>)</text>
+  <text x="371" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">canonical_sha256()</tspan> (Unicode NFC) &amp; <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">apply_patches()</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">resolved_hash</tspan>)</text>
+  <text x="371" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ReadinessCalculator</tspan> (Xanh / Vàng / Đỏ) &amp; Bảng chuyển trạng thái FSM</text>
+  <rect x="358" y="534" width="488" height="130" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="358" y="534" width="488" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="371" y="559" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">5 Outbound Ports (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">typing.Protocol</tspan>)</text>
+  <rect x="762" y="524" width="74" height="19" rx="9.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="799.0" y="537.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#312E81">Protocols</text>
+  <text x="371" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="462" lengthAdjust="spacingAndGlyphs"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DocumentExtractor</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">PiiRedactor</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">LlmClient</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">CapabilityAdapter</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">AuthProvider</tspan></text>
+  <text x="371" y="596" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">+ <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">UnitOfWork / RlsRepository</tspan> (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">with_tenant(tenant_id)</tspan> tự động <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">SET LOCAL</tspan>)</text>
+  <rect x="902" y="146" width="326" height="540" rx="14" fill="#FAF5FF" fill-opacity="0.68" stroke="#7C3AED" stroke-width="2"/>
+  <text x="920" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#4C1D95">Driven Adapters (OSS &amp; API)</text>
+  <rect x="1131" y="135" width="81" height="21" rx="10.5" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.4"/>
+  <text x="1171.5" y="149.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#4C1D95">Swappable</text>
+  <rect x="920" y="190" width="290" height="88" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="920" y="190" width="290" height="5.5" rx="3" fill="#D97706"/>
+  <text x="933" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">Docling / CloudOcrExtractor</text>
+  <rect x="1126" y="180" width="74" height="19" rx="9.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+  <text x="1163.0" y="193.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#78350F">OSS + API</text>
+  <text x="933" y="235" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Thực thi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">DocumentExtractor</tspan></text>
+  <text x="933" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Docling</tspan> local + Document AI / <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Tesseract</tspan></text>
+  <rect x="920" y="294" width="290" height="88" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="920" y="294" width="290" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="933" y="319" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#881337">PresidioVnRedactor</text>
+  <rect x="1144" y="284" width="56" height="19" rx="9.5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+  <text x="1172.0" y="297.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#881337">OSS</text>
+  <text x="933" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Thực thi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">PiiRedactor</tspan></text>
+  <text x="933" y="356" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Microsoft Presidio</tspan> + Local VN NER ONNX</text>
+  <rect x="920" y="398" width="290" height="88" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="920" y="398" width="290" height="5.5" rx="3" fill="#7C3AED"/>
+  <text x="933" y="423" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#4C1D95">Anthropic / BYOK Gateway</text>
+  <rect x="1106" y="388" width="94" height="19" rx="9.5" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.3"/>
+  <text x="1153.0" y="401.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#4C1D95">Managed/BYOK</text>
+  <text x="933" y="443" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Thực thi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">LlmClient</tspan></text>
+  <text x="933" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Anthropic SDK / BYOK / <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">vLLM</tspan> + 0-PII Guard</text>
+  <rect x="920" y="502" width="290" height="80" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="920" y="502" width="290" height="5.5" rx="3" fill="#0D9488"/>
+  <text x="933" y="527" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#134E4A">Nango (Gmail / Sheet / Telegram)</text>
+  <rect x="1126" y="492" width="74" height="19" rx="9.5" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.3"/>
+  <text x="1163.0" y="505.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#134E4A">Nango OSS</text>
+  <text x="933" y="547" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Thực thi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">CapabilityAdapter</tspan></text>
+  <text x="933" y="564" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Nango OAuth Proxy + <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">tenacity</tspan> + <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">pybreaker</tspan></text>
+  <rect x="920" y="598" width="290" height="72" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="920" y="598" width="290" height="5.5" rx="3" fill="#475569"/>
+  <text x="933" y="623" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#0F172A">Fake &amp; Chaos Test Adapters</text>
+  <rect x="1139" y="588" width="61" height="19" rx="9.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.3"/>
+  <text x="1169.5" y="601.2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F172A">Testing</text>
+  <text x="933" y="643" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="264" lengthAdjust="spacingAndGlyphs">Giả lập sập giữa T1–T2 · Chạy CI 100% offline</text>
+  <polyline points="284,240 358,240" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <polyline points="284,364 358,280" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="284,488 358,430" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+  <polyline points="602,328 602,350" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="602,328 602,534" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+  <polyline points="920,234 846,568" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)" stroke-dasharray="6,4"/>
+  <polyline points="920,338 846,584" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)" stroke-dasharray="6,4"/>
+  <polyline points="920,442 846,600" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-purple)" stroke-dasharray="6,4"/>
+  <polyline points="920,542 846,616" fill="none" stroke="#0D9488" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-teal)" stroke-dasharray="6,4"/>
+  <polyline points="920,634 846,632" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-slate)" stroke-dasharray="6,4"/>
+</svg>

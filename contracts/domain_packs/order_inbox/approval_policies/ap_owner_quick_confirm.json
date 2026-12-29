@@ -1,0 +1,21 @@
+{
+  "policy_id": "ap_owner_quick_confirm",
+  "version": 1,
+  "purpose": "decision",
+  "title": "Chủ cửa hàng xử lý nhanh ca đặc biệt qua Chat (kèm gợi ý Nhớ cho lần sau)",
+  "steps": [
+    {
+      "id": "owner_decide",
+      "title": "Chủ shop chọn: Chỉ đơn này / Duyệt & Nhớ thành quy tắc / Từ chối",
+      "assignees": {
+        "role": "tenant_admin"
+      },
+      "mode": "any",
+      "ttl_hours": 12,
+      "on_timeout": {
+        "action": "expire"
+      }
+    }
+  ],
+  "if_no_step_applies": "approve"
+}

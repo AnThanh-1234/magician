@@ -208,6 +208,7 @@ def _check_schema(graph: Any, reg: Registry) -> list[Issue]:
 def _v02_unique_ids(g: _Graph) -> list[Issue]:
     seen: set[str] = set()
     slots: dict[str, str] = {}
+    rule_slots: dict[str, str] = {}
     issues = []
     for i, node in enumerate(g.raw["nodes"]):
         if node["id"] in seen:
@@ -219,6 +220,12 @@ def _v02_unique_ids(g: _Graph) -> list[Issue]:
                 msg = f"policy_slot '{slot}' đã dùng ở node '{slots[slot]}'"
                 issues.append(Issue("V02", msg, node["id"], _json_path(["nodes", i, "policy_slot"])))
             slots.setdefault(slot, node["id"])
+        rslot = node.get("rule_slot")
+        if rslot is not None:
+            if rslot in rule_slots:
+                msg = f"rule_slot '{rslot}' đã dùng ở node '{rule_slots[rslot]}'"
+                issues.append(Issue("V02", msg, node["id"], _json_path(["nodes", i, "rule_slot"])))
+            rule_slots.setdefault(rslot, node["id"])
     return issues
 
 
@@ -242,6 +249,8 @@ def _v03_references(g: _Graph) -> list[Issue]:
                 issues.append(Issue("V03", "entry phải nằm trong body", nid, g.path(nid, "entry")))
         if node["type"] == "tool_call" and "requires_approval" in node:
             missing(node["requires_approval"], nid, g.path(nid, "requires_approval"), "requires_approval")
+        if node["type"] == "tool_call" and "notify_undo_node" in node:
+            missing(node["notify_undo_node"], nid, g.path(nid, "notify_undo_node"), "notify_undo_node")
         on_error = node.get("on_error", "")
         if on_error.startswith("goto:"):
             missing(on_error[len("goto:") :], nid, g.path(nid, "on_error"), "on_error")
@@ -637,6 +646,7 @@ class _RefChecker:
 
 def _v09_approval(g: _Graph, reg: Registry) -> list[Issue]:
     issues = []
+    profile = g.raw.get("execution_profile", "enterprise")
     for nid, node in g.nodes.items():
         if node["type"] != "tool_call":
             continue
@@ -644,7 +654,28 @@ def _v09_approval(g: _Graph, reg: Registry) -> list[Issue]:
         if cap is None:
             continue
         approval_id = node.get("requires_approval")
+        notify_id = node.get("notify_undo_node")
+        if profile == "enterprise" and notify_id is not None:
+            msg = "notify_undo_node chỉ dùng cho execution_profile='lite'; gói enterprise phải dùng requires_approval"
+            issues.append(Issue("V09", msg, nid, g.path(nid, "notify_undo_node")))
         if cap.side_effect == "external" and not approval_id:
+            if profile == "lite" and cap.lite_auto_allowed:
+                if cap.undo_capability:
+                    if not notify_id:
+                        msg = (
+                            f"ở gói lite, thao tác tự động có hoàn tác '{cap.name}' bắt buộc khai báo "
+                            "notify_undo_node để báo chủ kèm nút Undo"
+                        )
+                        issues.append(Issue("V09", msg, nid, g.path(nid)))
+                    else:
+                        notify_node = g.nodes[notify_id]
+                        if notify_node["type"] != "tool_call" or notify_node["capability"] != "chat.notify_owner":
+                            msg = f"notify_undo_node '{notify_id}' phải gọi capability 'chat.notify_owner'"
+                            issues.append(Issue("V09", msg, nid, g.path(nid, "notify_undo_node")))
+                        elif nid not in g.dominators(notify_id):
+                            msg = f"node '{nid}' phải chạy trước trên đường dẫn tới notify_undo_node '{notify_id}'"
+                            issues.append(Issue("V09", msg, nid, g.path(nid, "notify_undo_node")))
+                continue
             issues.append(Issue("V09", f"'{cap.name}' là thao tác external, bắt buộc có requires_approval", nid, g.path(nid)))
             continue
         if not approval_id:

@@ -1,0 +1,409 @@
+{
+  "template_id": "tpl_chat_order_book_schedule",
+  "version": "1.0.0",
+  "pack": "order_inbox",
+  "title": "Nhận đơn qua Chat, ghi Sổ & lên Lịch giao hàng (Gói Lite)",
+  "summary": "Đợi tin nhắn đặt hàng từ Zalo/Messenger/Telegram → tự bóc thông tin đơn → thiếu giờ/địa chỉ thì hỏi lại khách, gặp ca lạ thì nhắn hỏi chủ (kèm nút Nhớ cho lần sau), đủ thì tự ghi Google Sheet + đặt Google Calendar + báo chủ kèm nút Undo.",
+  "estimated_setup_minutes": 3,
+  "parameters": [
+    {
+      "id": "shop_name",
+      "kind": "tenant_setting",
+      "step": "company_settings",
+      "question": "Tên cửa hàng / cơ sở cung cấp của bạn là gì?",
+      "required": true,
+      "setting": "shop_name",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": "Trại Gà Ta Minh Hòa"
+    },
+    {
+      "id": "sheet_id",
+      "kind": "tenant_setting",
+      "step": "agent_setup",
+      "question": "Ghi đơn hàng vào file Google Sheet nào?",
+      "required": true,
+      "setting": "sheet_id",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": "sheet_orders_2026"
+    },
+    {
+      "id": "max_auto_quantity",
+      "kind": "tenant_setting",
+      "step": "agent_setup",
+      "question": "Đơn tối đa bao nhiêu sản phẩm thì tự chốt luôn (vượt mức này sẽ nhắn hỏi bạn trước)?",
+      "required": true,
+      "setting": "max_auto_quantity",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      },
+      "default": 10
+    },
+    {
+      "id": "exception_preset",
+      "kind": "policy_preset",
+      "step": "agent_setup",
+      "question": "Khi gặp đơn ngoại lệ (mua chịu, đơn sỉ lớn, yêu cầu lạ), ai là người nhận tin nhắn quyết định?",
+      "required": true,
+      "preset_type": "approval",
+      "options": [
+        "apr_owner_chat"
+      ],
+      "default": "apr_owner_chat"
+    },
+    {
+      "id": "chat_channels",
+      "kind": "connector",
+      "step": "connect",
+      "question": "Kết nối kênh nhắn tin nhận đơn & nhận thông báo (Zalo / Messenger / Telegram)",
+      "required": true,
+      "provider": "messaging",
+      "capabilities": [
+        "chat.reply_sender",
+        "chat.notify_owner"
+      ]
+    },
+    {
+      "id": "google_sheet_calendar",
+      "kind": "connector",
+      "step": "connect",
+      "question": "Kết nối Google Sheets (sổ đơn hàng) và Google Calendar (lịch chuẩn bị/giao hàng)",
+      "required": true,
+      "provider": "google",
+      "capabilities": [
+        "sheet.append_row",
+        "calendar.schedule_slot"
+      ]
+    }
+  ],
+  "customization": {
+    "removable_nodes": [
+      "reply_confirm_customer"
+    ],
+    "editable_fields": {
+      "extract_order": [
+        "timeout_ms"
+      ]
+    }
+  },
+  "graph": {
+    "schema_version": "1.6",
+    "execution_profile": "lite",
+    "workflow_id": "wf_poultry_order_lite",
+    "workflow_version": 1,
+    "inputs_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "variables": {
+      "shop_name": {
+        "type": "string",
+        "source": "tenant_config"
+      },
+      "sheet_id": {
+        "type": "string",
+        "source": "tenant_config"
+      },
+      "max_auto_quantity": {
+        "type": "integer",
+        "source": "tenant_config"
+      }
+    },
+    "nodes": [
+      {
+        "id": "trigger_chat",
+        "type": "trigger",
+        "event_source": "chat.inbound",
+        "trigger_schema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "$ref": "types/InboundChatMessage.json"
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "additionalProperties": false
+        },
+        "timeout_ms": 5000,
+        "retry_policy": {
+          "max_attempts": 1,
+          "backoff": "none",
+          "retry_on": []
+        },
+        "on_error": "fail_workflow"
+      },
+      {
+        "id": "extract_order",
+        "type": "llm_task",
+        "prompt_template": "chat_order_extractor_v1",
+        "input_mapping": {
+          "shop_name": {
+            "ref": "vars.shop_name",
+            "type": "string"
+          },
+          "max_auto_quantity": {
+            "ref": "vars.max_auto_quantity",
+            "type": "integer"
+          },
+          "customer_message": {
+            "ref": "trigger.message.text",
+            "type": "string"
+          }
+        },
+        "output_schema": "OrderExtraction",
+        "post_process": "order_guardrail_evaluate",
+        "model_policy": {
+          "model_id": "claude-haiku-5-5",
+          "effort": "low"
+        },
+        "timeout_ms": 15000,
+        "retry_policy": {
+          "max_attempts": 2,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "RATE_LIMIT"
+          ]
+        },
+        "on_error": "fail_workflow"
+      },
+      {
+        "id": "route_order",
+        "type": "switch",
+        "on": {
+          "ref": "nodes.extract_order.output.route",
+          "type": "string"
+        },
+        "rule_slot": "order_exception_gate"
+      },
+      {
+        "id": "reply_ask_missing",
+        "type": "tool_call",
+        "capability": "chat.reply_sender",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_reply_missing_info_v1",
+        "input_mapping": {
+          "conversation_id": {
+            "ref": "trigger.message.conversation_id",
+            "type": "string"
+          },
+          "message": {
+            "ref": "nodes.extract_order.output.clarification_reply",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "fail_workflow"
+      },
+      {
+        "id": "ask_owner_special_case",
+        "type": "human_approval",
+        "purpose": "decision",
+        "approval_mode": "single",
+        "policy_slot": "owner_exception_review",
+        "rule_slot": "owner_decision_memory",
+        "subject": {
+          "ref": "nodes.extract_order.output",
+          "type": "object"
+        },
+        "render_context": {
+          "conversation_id": {
+            "ref": "trigger.message.conversation_id",
+            "type": "string"
+          }
+        }
+      },
+      {
+        "id": "record_sheet",
+        "type": "tool_call",
+        "capability": "sheet.append_row",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_append_order_sheet_v1",
+        "notify_undo_node": "notify_owner_with_undo",
+        "input_mapping": {
+          "sheet_id": {
+            "ref": "vars.sheet_id",
+            "type": "string"
+          },
+          "record": {
+            "ref": "nodes.extract_order.output.sheet_record",
+            "type": "object"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "pause_for_reconciliation"
+      },
+      {
+        "id": "schedule_prep",
+        "type": "tool_call",
+        "capability": "calendar.schedule_slot",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_schedule_prep_slot_v1",
+        "notify_undo_node": "notify_owner_with_undo",
+        "input_mapping": {
+          "title": {
+            "ref": "nodes.extract_order.output.schedule_title",
+            "type": "string"
+          },
+          "start_at": {
+            "ref": "nodes.extract_order.output.delivery_time_iso",
+            "type": "string"
+          },
+          "notes": {
+            "ref": "nodes.extract_order.output.summary_for_owner",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "pause_for_reconciliation"
+      },
+      {
+        "id": "reply_confirm_customer",
+        "type": "tool_call",
+        "capability": "chat.reply_sender",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_reply_order_confirmed_v1",
+        "input_mapping": {
+          "conversation_id": {
+            "ref": "trigger.message.conversation_id",
+            "type": "string"
+          },
+          "message": {
+            "ref": "nodes.extract_order.output.confirmation_reply",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "continue"
+      },
+      {
+        "id": "notify_owner_with_undo",
+        "type": "tool_call",
+        "capability": "chat.notify_owner",
+        "capability_version": "1.0",
+        "logical_operation_id": "op_notify_owner_undo_v1",
+        "input_mapping": {
+          "summary": {
+            "ref": "nodes.extract_order.output.summary_for_owner",
+            "type": "string"
+          },
+          "undo_row_id": {
+            "ref": "nodes.record_sheet.output.row_id",
+            "type": "string"
+          },
+          "undo_event_id": {
+            "ref": "nodes.schedule_prep.output.event_id",
+            "type": "string"
+          }
+        },
+        "timeout_ms": 10000,
+        "retry_policy": {
+          "max_attempts": 3,
+          "backoff": "exponential",
+          "retry_on": [
+            "TIMEOUT",
+            "5XX"
+          ]
+        },
+        "on_error": "continue"
+      }
+    ],
+    "edges": [
+      {
+        "from": "trigger_chat",
+        "to": "extract_order"
+      },
+      {
+        "from": "extract_order",
+        "to": "route_order"
+      },
+      {
+        "from": "route_order",
+        "to": "reply_ask_missing",
+        "when": "case:ask_missing_info"
+      },
+      {
+        "from": "route_order",
+        "to": "ask_owner_special_case",
+        "when": "case:escalate_special_case"
+      },
+      {
+        "from": "route_order",
+        "to": "record_sheet",
+        "when": "case:auto_fulfill"
+      },
+      {
+        "from": "ask_owner_special_case",
+        "to": "record_sheet",
+        "when": "approved"
+      },
+      {
+        "from": "record_sheet",
+        "to": "schedule_prep"
+      },
+      {
+        "from": "schedule_prep",
+        "to": "reply_confirm_customer"
+      },
+      {
+        "from": "reply_confirm_customer",
+        "to": "notify_owner_with_undo"
+      }
+    ],
+    "budget": {
+      "base": {
+        "llm_calls": 2,
+        "tokens": 4000,
+        "cost_usd": 0.005
+      },
+      "per_item": {
+        "llm_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0
+      },
+      "max_execution_time_ms": 300000
+    }
+  }
+}

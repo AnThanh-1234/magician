@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#CBD5E1" fill-opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  </defs>
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="68" fill="#0F172A"/>
+  <text x="28" y="30" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700"
+        fill="#FFFFFF">Hình 06. Kiến trúc Bên trong backend/validator/ (Đã Triển khai Hoàn chỉnh — 45 Luật Tĩnh)</text>
+  <text x="28" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="12.5"
+        fill="#94A3B8">Luồng nạp Registry đa gói, phân loại 15 loại tài liệu và chuỗi kiểm tra Fail-Fast trả về Issue có cấu trúc (188 unit tests)</text>
+  <text x="1256" y="42" text-anchor="end" font-family="Consolas, monospace"
+        font-size="11.5" fill="#64748B">SAD v2.0 · 3 Docs · 6 Diagrams</text>
+  <rect x="28" y="96" width="285" height="592" rx="14" fill="#EEF2FF" fill-opacity="0.68" stroke="#4F46E5" stroke-width="2"/>
+  <text x="46" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#312E81">1. Nạp Hợp đồng &amp; Tiện ích Lõi</text>
+  <rect x="209" y="85" width="88" height="21" rx="10.5" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.4"/>
+  <text x="253.0" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#312E81">Foundation</text>
+  <rect x="46" y="140" width="249" height="166" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="46" y="140" width="249" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="59" y="165" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#312E81">registry.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">load_registry</tspan>)</text>
+  <text x="59" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Nạp <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">contracts/core/</tspan> + mọi</text>
+  <text x="59" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">contracts/domain_packs/*/</tspan></text>
+  <text x="59" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Khởi tạo <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Draft202012Validator</tspan></text>
+  <text x="59" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  với <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">referencing.Registry</tspan></text>
+  <text x="59" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Lưu types, capabilities, models,</text>
+  <text x="59" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  routes, relations, policies</text>
+  <rect x="46" y="326" width="249" height="160" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="46" y="326" width="249" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="59" y="351" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#1E3A8A">schema_types.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">TypeResolver</tspan>)</text>
+  <text x="59" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Phân giải <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">$ref: types/&lt;T&gt;.json</tspan></text>
+  <text x="59" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  chống lặp vòng (tối đa 32 bước)</text>
+  <text x="59" y="405" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Tra kiểu theo dot-path <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">at_path()</tspan></text>
+  <text x="59" y="422" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Kiểm tra tương thích kiểu</text>
+  <text x="59" y="439" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">integer</tspan> tương thích <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">number</tspan>)</text>
+  <rect x="46" y="506" width="249" height="160" rx="10" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="46" y="506" width="249" height="5.5" rx="3" fill="#E11D48"/>
+  <text x="59" y="531" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#881337" textLength="223" lengthAdjust="spacingAndGlyphs">policy.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">find_sensitive_terms</tspan>)</text>
+  <text x="59" y="551" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Bỏ dấu tiếng Việt (Unicode NFD)</text>
+  <text x="59" y="568" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Tách từ chuẩn hóa chữ thường</text>
+  <text x="59" y="585" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Khớp nguyên cụm từ nhạy cảm</text>
+  <text x="59" y="602" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  (không bắt nhầm &#x27;tiếng Anh&#x27;</text>
+  <text x="59" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  hay &#x27;page&#x27; thành &#x27;ảnh&#x27; / &#x27;age&#x27;)</text>
+  <rect x="340" y="96" width="590" height="592" rx="14" fill="#ECFDF5" fill-opacity="0.68" stroke="#059669" stroke-width="2"/>
+  <text x="358" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#064E3B">2. Các Bộ Kiểm tra Chuyên biệt (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">__main__.detect</tspan>)</text>
+  <rect x="840" y="85" width="74" height="21" rx="10.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.4"/>
+  <text x="877.0" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#064E3B">45 Rules</text>
+  <rect x="360" y="140" width="550" height="166" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="360" y="140" width="550" height="5.5" rx="3" fill="#059669"/>
+  <text x="373" y="165" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#064E3B">validate.py — Đồ thị Graph IR (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V01–V11</tspan>)</text>
+  <text x="373" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Pha Cấu trúc (Dừng sớm nếu lỗi):</tspan> <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V01</tspan> JSON Schema → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V02</tspan> Trùng id/slot →</text>
+  <text x="373" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V03</tspan> Đích tham chiếu tồn tại → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V04</tspan> Đúng 1 trigger, DAG không chu trình, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">foreach</tspan></text>
+  <text x="373" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• <tspan font-weight="700" fill="#0F172A">Pha Ngữ nghĩa:</tspan> <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V05</tspan> Phủ đủ nhánh <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">switch</tspan> enum → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V06</tspan> Phân giải <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ref</tspan> theo <tspan font-weight="700" fill="#0F172A">Dominator</tspan></text>
+  <text x="373" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="524" lengthAdjust="spacingAndGlyphs">  → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V07</tspan> Khớp kiểu từng trường → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V08</tspan> Registry &amp; model pin → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V09</tspan> Lite Undo / Enterprise</text>
+  <text x="373" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  Approval trên mọi đường tới <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">external</tspan> → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V10</tspan> Timeout/retry → <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V11</tspan> Cấm từ nhạy cảm</text>
+  <rect x="360" y="322" width="266" height="110" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="360" y="322" width="266" height="5.5" rx="3" fill="#0D9488"/>
+  <text x="373" y="347" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#134E4A">policies.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">S01–S06</tspan>, <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">A01–A04</tspan>)</text>
+  <text x="373" y="367" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Thang liên tục, đủ anchors, tổng</text>
+  <text x="373" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  trọng số = 100, tier phủ kín 0–100</text>
+  <text x="373" y="401" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Duyệt <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">content</tspan> cấm bỏ qua bằng</text>
+  <text x="373" y="418" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">when</tspan>; kiểm kiểu AST trong <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">when</tspan></text>
+  <rect x="644" y="322" width="266" height="110" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="644" y="322" width="266" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="657" y="347" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#1E3A8A">templates.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">T01–T03</tspan>)</text>
+  <text x="657" y="367" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• JSON Pointer trỏ đúng vị trí,</text>
+  <text x="657" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  giá trị khớp <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">default</tspan></text>
+  <text x="657" y="401" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Biến <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">tenant_config</tspan>, connector</text>
+  <text x="657" y="418" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  và <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">policy_slot</tspan> khớp câu hỏi</text>
+  <rect x="360" y="448" width="266" height="104" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="360" y="448" width="266" height="5.5" rx="3" fill="#7C3AED"/>
+  <text x="373" y="473" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#4C1D95">bindings.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">J01–J03</tspan>)</text>
+  <text x="373" y="493" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Kiểm chéo <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">JobRequisition</tspan> ↔</text>
+  <text x="373" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">  Template ↔ Scoring/Approval</text>
+  <text x="373" y="527" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Đủ người cho mọi <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">relation</tspan></text>
+  <rect x="644" y="448" width="266" height="104" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="644" y="448" width="266" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="657" y="473" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#312E81">patches.py (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">G01–G05</tspan>)</text>
+  <text x="657" y="493" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Áp patch <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">insert/remove/set</tspan></text>
+  <text x="657" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Kiểm quyền <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">removable</tspan>/<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">editable</tspan></text>
+  <text x="657" y="527" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">• Chạy lại <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">V01–V11</tspan> + <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">graph_hash</tspan></text>
+  <rect x="360" y="568" width="550" height="100" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="360" y="568" width="550" height="5.5" rx="3" fill="#D97706"/>
+  <text x="373" y="593" font-family="Consolas, monospace" font-size="12.6" font-weight="700" fill="#78350F">learned_rules (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">L01–L04</tspan>), org_agents (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">O01–O04</tspan>) &amp; runtime (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">M/C/E/B</tspan>)</text>
+  <text x="373" y="613" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="524" lengthAdjust="spacingAndGlyphs">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Learned Rules</tspan>: kiểm AST &amp; chặn <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">RULE_CONFLICT</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Org &amp; Agents</tspan>: Least Privilege &amp; cấm vòng lặp handoff</text>
+  <text x="373" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155" textLength="524" lengthAdjust="spacingAndGlyphs">• <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Manifest</tspan> SHA-256 chống TOCTOU · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Config Snapshot</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Outbox Events</tspan> · <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Enterprise BYOK</tspan></text>
+  <rect x="958" y="96" width="294" height="592" rx="14" fill="#FFFBEB" fill-opacity="0.68" stroke="#D97706" stroke-width="2"/>
+  <text x="976" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="700" fill="#78350F">3. Đầu ra &amp; Nơi Tiêu thụ</text>
+  <rect x="1155" y="85" width="81" height="21" rx="10.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text x="1195.5" y="99.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#78350F">Consumers</text>
+  <rect x="976" y="140" width="258" height="134" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="976" y="140" width="258" height="5.5" rx="3" fill="#D97706"/>
+  <text x="989" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#78350F">Đối tượng <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Issue</tspan> Chuẩn hóa</text>
+  <text x="989" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">rule</tspan>: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">&#x27;V09&#x27; | &#x27;S03&#x27; | &#x27;M02&#x27;...</tspan></text>
+  <text x="989" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">node_id</tspan>: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">&#x27;send_email&#x27; | None</tspan></text>
+  <text x="989" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">path</tspan>: <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">&#x27;/nodes/11/input_mapping&#x27;</tspan></text>
+  <text x="989" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155"><tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">message</tspan>: Tiếng Việt rõ ràng</text>
+  <text x="989" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Xuất text hoặc <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">--json</tspan></text>
+  <rect x="976" y="296" width="258" height="114" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="976" y="296" width="258" height="5.5" rx="3" fill="#475569"/>
+  <text x="989" y="321" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#0F172A">GitHub Actions CI (<tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">ci.yml</tspan>)</text>
+  <text x="989" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Chặn PR nếu mẫu hợp lệ bị lỗi</text>
+  <text x="989" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">hoặc 26 mẫu <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">invalid/*.json</tspan></text>
+  <text x="989" y="375" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">không bị bắt đúng mã luật</text>
+  <rect x="976" y="432" width="258" height="114" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="976" y="432" width="258" height="5.5" rx="3" fill="#4F46E5"/>
+  <text x="989" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#312E81">AI Compiler Self-Repair</text>
+  <text x="989" y="477" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Đưa danh sách <tspan font-family="Consolas, monospace" font-weight="600" fill="#0F172A">Issue</tspan> JSON</text>
+  <text x="989" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">trở lại prompt của Opus 5.5</text>
+  <text x="989" y="511" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">để tự sửa tối đa 2 vòng</text>
+  <rect x="976" y="568" width="258" height="100" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="976" y="568" width="258" height="5.5" rx="3" fill="#2563EB"/>
+  <text x="989" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1E3A8A">Web Studio Readiness UI</text>
+  <text x="989" y="613" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">Hiển thị huy hiệu Đỏ ngay trên</text>
+  <text x="989" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="11.4" fill="#334155">node/trường bị lỗi trên Canvas</text>
+  <polyline points="295,222 360,222" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+  <polyline points="295,405 360,252" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-blue)"/>
+  <polyline points="295,585 360,376" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-red)"/>
+  <polyline points="910,207 976,207" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="910,376 944,376 944,207 976,207" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-green)"/>
+  <polyline points="910,500 944,500 944,207 976,207" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-indigo)"/>
+  <polyline points="910,618 944,618 944,207 976,207" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <polyline points="1105,274 1105,296" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
+  <polyline points="1105,410 1105,432" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-slate)" stroke-dasharray="6,4"/>
+  <polyline points="1105,546 1105,568" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-indigo)" stroke-dasharray="6,4"/>
+</svg>

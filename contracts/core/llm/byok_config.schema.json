@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/llm/byok_config.schema.json",
+  "title": "Enterprise BYOK & Deployment LLM Config",
+  "description": "Cấu hình gắn Token Model AI riêng của khách hàng (BYOK / Private Endpoint) — chỉ mở cho gói Enterprise (Cloud SaaS, Dedicated VPC hoặc Self-Hosted Docker). Khóa bí mật lưu mã hóa phong bì AES-256-GCM trong CONNECTORS, không bao giờ lưu plaintext (SAD v1.7, DD-02).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "config_id",
+    "tenant_id",
+    "execution_profile",
+    "deployment_mode",
+    "provider",
+    "base_url",
+    "credentials_ref",
+    "role_bindings",
+    "verification"
+  ],
+  "properties": {
+    "config_id": {
+      "type": "string",
+      "pattern": "^llmcfg_[a-z0-9_]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_profile": {
+      "description": "BYOK chỉ áp dụng cho gói Enterprise; gói Lite dùng key trọn gói của nền tảng.",
+      "const": "enterprise"
+    },
+    "deployment_mode": {
+      "enum": [
+        "cloud_saas",
+        "dedicated_vpc",
+        "self_hosted_docker"
+      ]
+    },
+    "provider": {
+      "enum": [
+        "anthropic_direct",
+        "aws_bedrock",
+        "google_vertex",
+        "azure_openai",
+        "openai_compatible_local"
+      ]
+    },
+    "base_url": {
+      "description": "Endpoint riêng (bắt buộc khi dùng azure_openai hoặc openai_compatible_local như vLLM nội bộ; null khi dùng endpoint chuẩn của hãng).",
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uri",
+          "minLength": 8
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credentials_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connector_id",
+        "masked_hint",
+        "encryption"
+      ],
+      "properties": {
+        "connector_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "masked_hint": {
+          "description": "Chỉ hiển thị dạng đã che (ví dụ 'sk-ant-***9f2a'), cấm chứa khóa thô.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{2,12}\\*\\*\\*[A-Za-z0-9]{2,6}$"
+        },
+        "encryption": {
+          "const": "aes_256_gcm_envelope"
+        }
+      }
+    },
+    "role_bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compiler_model",
+        "runtime_model"
+      ],
+      "properties": {
+        "compiler_model": {
+          "$ref": "#/$defs/modelBinding"
+        },
+        "runtime_model": {
+          "$ref": "#/$defs/modelBinding"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verified_at",
+        "structured_output_check_passed",
+        "zero_pii_egress_enforced"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unverified",
+            "verified",
+            "failed"
+          ]
+        },
+        "verified_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "structured_output_check_passed": {
+          "type": "boolean"
+        },
+        "zero_pii_egress_enforced": {
+          "const": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "modelBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "supports_structured_outputs"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supports_structured_outputs": {
+          "const": true
+        }
+      }
+    }
+  }
+}

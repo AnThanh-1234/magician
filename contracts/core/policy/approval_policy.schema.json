@@ -147,6 +147,39 @@
               "pattern": "^grp_[a-z0-9_]+$"
             }
           }
+        },
+        {
+          "description": "Bộ chọn động trên cây tổ chức của doanh nghiệp (DD-03): leo lên cấp quản lý trực tiếp, trưởng đơn vị, hoặc chức danh tùy biến trong phân vùng.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "org_selector"
+          ],
+          "properties": {
+            "org_selector": {
+              "enum": [
+                "manager_of_owner",
+                "head_of_unit",
+                "custom_role_in_unit"
+              ]
+            },
+            "custom_role": {
+              "type": "string",
+              "pattern": "^role_[a-z0-9_]+$"
+            }
+          },
+          "if": {
+            "properties": {
+              "org_selector": {
+                "const": "custom_role_in_unit"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "custom_role"
+            ]
+          }
         }
       ]
     },

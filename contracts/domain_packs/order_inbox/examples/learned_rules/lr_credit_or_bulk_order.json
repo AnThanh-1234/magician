@@ -1,0 +1,53 @@
+{
+  "rule_id": "lr_credit_or_bulk_order",
+  "version": 1,
+  "execution_profile": "lite",
+  "title": "Khách xin ghi nợ cuối tuần hoặc đặt trên 10 con gà → chuyển sang hỏi chủ duyệt trước",
+  "scope": {
+    "pack": "order_inbox",
+    "workflow_id": "wf_poultry_order_lite",
+    "rule_slot": "order_exception_gate"
+  },
+  "trigger_kind": "unhandled_intent",
+  "source": {
+    "run_id": "run_01j8q2m01",
+    "escalation_id": "esc_01j8q2m99",
+    "sample_summary": "Khách đặt 15 con gà ta và đề nghị thanh toán công nợ vào cuối tuần"
+  },
+  "when": {
+    "operator": "or",
+    "args": [
+      {
+        "operator": "contains",
+        "left": {
+          "ref": "nodes.extract_order.output.unhandled_intents",
+          "type": "array"
+        },
+        "right": {
+          "value": "credit_payment",
+          "type": "string"
+        }
+      },
+      {
+        "operator": "greater_than",
+        "left": {
+          "ref": "nodes.extract_order.output.quantity",
+          "type": "number"
+        },
+        "right": {
+          "value": 10,
+          "type": "number"
+        }
+      }
+    ]
+  },
+  "effect": {
+    "action": "override_route",
+    "target_route": "escalate_special_case",
+    "message_template": "Đơn sỉ > 10 con hoặc mua công nợ — cần chủ xác nhận tồn kho và hạn mức"
+  },
+  "priority": 100,
+  "requires_reapproval_on_change": true,
+  "expires_at": null,
+  "status": "active"
+}

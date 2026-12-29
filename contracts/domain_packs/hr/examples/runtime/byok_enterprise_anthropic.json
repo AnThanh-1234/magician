@@ -1,0 +1,29 @@
+{
+  "config_id": "llmcfg_enterprise_bank_01",
+  "tenant_id": "tnt_abc_corp",
+  "execution_profile": "enterprise",
+  "deployment_mode": "self_hosted_docker",
+  "provider": "anthropic_direct",
+  "base_url": null,
+  "credentials_ref": {
+    "connector_id": "con_byok_anthropic_prod",
+    "masked_hint": "sk-ant-***9f2a",
+    "encryption": "aes_256_gcm_envelope"
+  },
+  "role_bindings": {
+    "compiler_model": {
+      "model_id": "claude-opus-5-5",
+      "supports_structured_outputs": true
+    },
+    "runtime_model": {
+      "model_id": "claude-haiku-5-5",
+      "supports_structured_outputs": true
+    }
+  },
+  "verification": {
+    "status": "verified",
+    "verified_at": "2026-12-25T10:15:00Z",
+    "structured_output_check_passed": true,
+    "zero_pii_egress_enforced": true
+  }
+}

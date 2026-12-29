@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/org/scoped_agent.schema.json",
+  "title": "Scoped Agent Definition (Per-Module Multi-Agent)",
+  "description": "Định nghĩa một Agent có phạm vi cô lập trong một phân vùng module (ORG_UNIT): có prompt định vị vị trí (charter_prompt), tự kế thừa policy của phân vùng, chỉ thấy đúng tập capability được cấp (Least Privilege) và phối hợp liên Agent qua sự kiện JSON có cấu trúc (0 token chat vòng vo — SAD v1.8, DD-03).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent_id",
+    "tenant_id",
+    "org_unit_id",
+    "pack",
+    "execution_profile",
+    "name",
+    "charter_prompt",
+    "workflow_id",
+    "allowed_capabilities",
+    "policy_inheritance",
+    "handoff",
+    "status"
+  ],
+  "properties": {
+    "agent_id": {
+      "type": "string",
+      "pattern": "^agt_[a-z0-9_]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "org_unit_id": {
+      "type": "string",
+      "pattern": "^unit_[a-z0-9_]+$"
+    },
+    "pack": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "execution_profile": {
+      "enum": [
+        "lite",
+        "enterprise"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2
+    },
+    "charter_prompt": {
+      "description": "Mô tả vị trí, phạm vi trách nhiệm và ranh giới báo cáo của Agent trong phân vùng module.",
+      "type": "string",
+      "minLength": 10
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^wf_[a-z0-9_]+$"
+    },
+    "allowed_capabilities": {
+      "description": "Nguyên tắc quyền tối thiểu (Least Privilege): Agent chỉ được phép gọi đúng các capability nằm trong danh sách này.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    },
+    "policy_inheritance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inherit_company_policies",
+        "inherit_unit_policies",
+        "rule_slots"
+      ],
+      "properties": {
+        "inherit_company_policies": {
+          "type": "boolean"
+        },
+        "inherit_unit_policies": {
+          "type": "boolean"
+        },
+        "rule_slots": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "handoff": {
+      "description": "Phối hợp liên Agent bằng sự kiện JSON có cấu trúc qua Transactional Outbox (không để các LLM tự chat tự do gây tốn token và lặp vô hạn).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subscribes_to_events",
+        "emits_events"
+      ],
+      "properties": {
+        "subscribes_to_events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^handoff\\.[a-z][a-z0-9_]*$"
+          }
+        },
+        "emits_events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^handoff\\.[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "ACTIVE",
+        "PAUSED",
+        "ARCHIVED"
+      ]
+    }
+  }
+}

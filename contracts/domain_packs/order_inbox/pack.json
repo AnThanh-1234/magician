@@ -1,0 +1,16 @@
+{
+  "name": "order_inbox",
+  "version": "0.1.0",
+  "description": "Domain Pack Gói Lite / Starter: Nhận tin nhắn đặt hàng từ Zalo/Messenger/Telegram → bóc đơn & bắt tình huống đặc biệt → thiếu thì hỏi khách, chuẩn thì ghi Google Sheet + đặt Google Calendar + báo chủ shop kèm nút Undo.",
+  "depends_on": [
+    "core"
+  ],
+  "post_process": [
+    "order_guardrail_evaluate"
+  ],
+  "decision_routes": [
+    "auto_fulfill",
+    "ask_missing_info",
+    "escalate_special_case"
+  ]
+}

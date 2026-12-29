@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/core/org/org_hierarchy.schema.json",
+  "title": "Dynamic Organization Hierarchy & Custom Roles",
+  "description": "Cây phân cấp đơn vị/phân vùng (ORG_UNITS) và vai trò tùy biến (CUSTOM_ROLES) do từng doanh nghiệp tự định nghĩa, tách khỏi tập quyền kỹ thuật nguyên tử của nền tảng (SAD v1.8, DD-03).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "org_id",
+    "tenant_id",
+    "version",
+    "org_units",
+    "custom_roles",
+    "memberships"
+  ],
+  "properties": {
+    "org_id": {
+      "type": "string",
+      "pattern": "^org_[a-z0-9_]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "org_units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "name",
+          "parent_unit_id",
+          "module_kind"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^unit_[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent_unit_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^unit_[a-z0-9_]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "module_kind": {
+            "description": "Phân vùng nghiệp vụ của đơn vị (VD: company, sales, warehouse, hr, finance, store).",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "head_user_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^usr_[a-z0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy_refs": {
+            "description": "Danh sách mã policy cấp phân vùng mà mọi Scoped Agent trực thuộc tự động kế thừa.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "custom_roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role_id",
+          "title",
+          "system_permissions"
+        ],
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "pattern": "^role_[a-z0-9_]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "system_permissions": {
+            "description": "Tập quyền kỹ thuật nguyên tử của lõi nền tảng mà chức danh này được hưởng trong phạm vi org_unit của mình.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "org.manage",
+                "connector.manage",
+                "workflow.edit",
+                "agent.manage",
+                "policy.manage",
+                "approval.decide",
+                "ops.resolve",
+                "data.view"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "memberships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "unit_id",
+          "role_id"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^usr_[a-z0-9]+$"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^unit_[a-z0-9_]+$"
+          },
+          "role_id": {
+            "type": "string",
+            "pattern": "^role_[a-z0-9_]+$"
+          },
+          "reports_to_user_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^usr_[a-z0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
